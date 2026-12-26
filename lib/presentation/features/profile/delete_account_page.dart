@@ -1,6 +1,7 @@
 import 'package:e_medrese/core/core.dart';
 import 'package:e_medrese/data/repositories/auth_repository.dart';
 import 'package:e_medrese/data/repositories/legacy_saved_courses.dart';
+import 'package:e_medrese/data/repositories/local_store.dart';
 import 'package:e_medrese/data/repositories/profile_repository.dart';
 import 'package:e_medrese/presentation/widgets/confirm_dialog.dart';
 import 'package:e_medrese/presentation/widgets/loading_button.dart';
@@ -34,6 +35,8 @@ class _DeleteAccountPageState extends ConsumerState<DeleteAccountPage> {
     // Silmeden önce: token silmek için oturum gerekiyor.
     await ref.read(pushServiceProvider).unregister();
     final userId = ref.read(sessionProvider).valueOrNull?.user.id;
+    // Oturum kapanınca kullanıcı değişir; kayıtlar önceden alınır.
+    final localStore = ref.read(localStoreProvider);
     // Fotoğraf Storage'da durur, hesapla birlikte silinmez; önce silinir.
     final profile = await ref
         .read(myProfileProvider.future)
@@ -44,9 +47,11 @@ class _DeleteAccountPageState extends ConsumerState<DeleteAccountPage> {
     final result = photo is Err
         ? photo
         : await ref.read(authRepositoryProvider).deleteAccount();
-    // 2.9'dan telefonda kalan kurs kayıtları da silinsin.
+    // Telefonda kalan kayıtlar da silinsin (2.9'un kursları, tesbih, kaza,
+    // oyun rekorları).
     if (result is Ok && userId != null) {
       await ref.read(legacySavedCoursesProvider).remove(userId);
+      await localStore.clear();
     }
     // Başarılı silmede oturum kapanır, bu sayfa ağaçtan kalkar.
     if (!mounted) return;
@@ -68,8 +73,10 @@ class _DeleteAccountPageState extends ConsumerState<DeleteAccountPage> {
           const Text(
             'Hesabını silersen adın, e-postan, profil fotoğrafın, medrese '
             'üyeliklerin, '
-            'paylaşımların, yorumların, duyuruların, görev girdilerin, '
-            'puanların ve bildirimlerin kalıcı olarak silinir.\n\n'
+            'paylaşımların, yorumların, mesajların, duyuruların, görev '
+            'girdilerin, ödevlerin, puanların ve bildirimlerin kalıcı olarak '
+            'silinir. Telefondaki tesbih, kaza ve oyun kayıtların da '
+            'silinir.\n\n'
             'Kurucusu olduğun ve başka üyesi bulunan bir medrese varsa önce '
             'Üyeler sayfasından başka birini kurucu yapmalısın. Tek üyesi sen '
             'olan medreseler hesabınla birlikte silinir.\n\n'

@@ -29,6 +29,12 @@ Future<Result<T, AppFailure>> guardSupabase<T>(
       (_, 'task consent required') => const ValidationFailure(
         'Öğrenci görev takibine açık rıza vermedi.',
       ),
+      (_, 'new task consent required') => const ValidationFailure(
+        'Önce Ayarlar > Görev takibi rızası sayfasından açık rıza ver.',
+      ),
+      (_, 'part taken') => const ValidationFailure(
+        'Bu cüzü az önce başkası aldı; başka bir cüz seç.',
+      ),
       (_, 'course consent required') => const ValidationFailure(
         'Ders ilerlemesi için önce açık rıza vermelisin.',
       ),
@@ -42,7 +48,7 @@ Future<Result<T, AppFailure>> guardSupabase<T>(
         'Bu ödülü zaten istedin; hocanın teslim etmesini bekle.',
       ),
       (_, 'not pending') => const ValidationFailure(
-        'Bu istek zaten teslim edildi ya da reddedildi.',
+        'Buna zaten bakılmış; sayfayı yenile.',
       ),
       (_, 'reason required') => const ValidationFailure(
         'Reddetme nedenini yaz.',

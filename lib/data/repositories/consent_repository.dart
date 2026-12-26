@@ -22,20 +22,27 @@ class ConsentRepository {
 
   final SupabaseClient _client;
 
-  /// Kullanıcının rızası var mı.
+  /// Güncel metin (sürüm 2: ödevler ve medrese hatmi de var). Eski metne
+  /// rıza verenlere bir kez yeniden sorulur.
+  static const consentVersion = 2;
+
+  /// Kullanıcının güncel metne rızası var mı.
   Future<Result<bool, AppFailure>> hasTaskConsent() => guardSupabase(() async {
     final row = await _client
         .from('task_consents')
         .select('user_id')
+        .gte('version', consentVersion)
         .maybeSingle();
     return row != null;
   });
 
   /// Rıza verir.
-  Future<Result<void, AppFailure>> giveTaskConsent() =>
-      guardSupabase(() => _client.rpc<void>('give_task_consent'));
+  Future<Result<void, AppFailure>> giveTaskConsent() => guardSupabase(
+    () => _client.rpc<void>('give_task_consent', params: {'v': consentVersion}),
+  );
 
-  /// Rızayı geri alır; görev girdileri ve haftalık puanlar silinir.
+  /// Rızayı geri alır; görev girdileri, haftalık puanlar, ödevler
+  /// ve alışkanlık analizi silinir.
   Future<Result<void, AppFailure>> revokeTaskConsent() =>
       guardSupabase(() => _client.rpc<void>('revoke_task_consent'));
 }

@@ -4,9 +4,14 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:e_medrese/core/core.dart';
+import 'package:e_medrese/data/repositories/chat_repository.dart';
 import 'package:e_medrese/data/repositories/consent_repository.dart';
 import 'package:e_medrese/data/repositories/course_repository.dart';
 import 'package:e_medrese/data/repositories/feed_repository.dart';
+import 'package:e_medrese/data/repositories/hatim_repository.dart';
+import 'package:e_medrese/data/repositories/homework_repository.dart';
+import 'package:e_medrese/data/repositories/insight_repository.dart';
+import 'package:e_medrese/data/repositories/journey_repository.dart';
 import 'package:e_medrese/data/repositories/legacy_saved_courses.dart';
 import 'package:e_medrese/data/repositories/medrese_repository.dart';
 import 'package:e_medrese/data/repositories/notification_repository.dart';
@@ -14,14 +19,20 @@ import 'package:e_medrese/data/repositories/profile_repository.dart';
 import 'package:e_medrese/data/repositories/reward_repository.dart';
 import 'package:e_medrese/data/repositories/settings_repository.dart';
 import 'package:e_medrese/data/repositories/task_repository.dart';
+import 'package:e_medrese/data/repositories/teacher_rank_repository.dart';
 import 'package:e_medrese/domain/entities/app_notification.dart';
+import 'package:e_medrese/domain/entities/chat.dart';
 import 'package:e_medrese/domain/entities/course.dart';
 import 'package:e_medrese/domain/entities/feed.dart';
+import 'package:e_medrese/domain/entities/hatim.dart';
+import 'package:e_medrese/domain/entities/homework.dart';
 import 'package:e_medrese/domain/entities/medrese.dart';
 import 'package:e_medrese/domain/entities/member.dart';
 import 'package:e_medrese/domain/entities/profile.dart';
 import 'package:e_medrese/domain/entities/reward.dart';
+import 'package:e_medrese/domain/entities/student_insight.dart';
 import 'package:e_medrese/domain/entities/task.dart';
+import 'package:e_medrese/domain/entities/teacher_rank.dart';
 import 'package:e_medrese/services/push_service.dart';
 import 'package:e_medrese/services/update_service.dart';
 import 'package:flutter/painting.dart';
@@ -623,6 +634,12 @@ List<Override> pushOverrides({
   FakeCourseRepository? courses,
   FakeLegacySavedCourses? legacy,
   FakeProfileRepository? profile,
+  FakeHomeworkRepository? homework,
+  FakeHatimRepository? hatim,
+  FakeChatRepository? chat,
+  FakeInsightRepository? insight,
+  FakeTeacherRankRepository? rank,
+  FakeJourneyRepository? journey,
 }) => [
   profileRepositoryProvider.overrideWithValue(
     profile ?? FakeProfileRepository(),
@@ -638,6 +655,20 @@ List<Override> pushOverrides({
     consent ?? FakeConsentRepository(),
   ),
   pushServiceProvider.overrideWithValue(push ?? FakePushService()),
+  homeworkRepositoryProvider.overrideWithValue(
+    homework ?? FakeHomeworkRepository(),
+  ),
+  hatimRepositoryProvider.overrideWithValue(hatim ?? FakeHatimRepository()),
+  chatRepositoryProvider.overrideWithValue(chat ?? FakeChatRepository()),
+  insightRepositoryProvider.overrideWithValue(
+    insight ?? FakeInsightRepository(),
+  ),
+  teacherRankRepositoryProvider.overrideWithValue(
+    rank ?? FakeTeacherRankRepository(),
+  ),
+  journeyRepositoryProvider.overrideWithValue(
+    journey ?? FakeJourneyRepository(),
+  ),
   notificationRepositoryProvider.overrideWithValue(
     notifications ?? FakeNotificationRepository(),
   ),
@@ -1186,3 +1217,288 @@ final Uint8List _pixel = base64Decode(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42m'
   'NkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
 );
+
+class FakeHomeworkRepository implements HomeworkRepository {
+  final homeworkList = <Homework>[];
+  final calls = <String>[];
+
+  @override
+  Future<Result<List<Homework>, AppFailure>> list(String medreseId) async =>
+      Ok(List.of(homeworkList));
+
+  @override
+  Future<Result<void, AppFailure>> create({
+    required String medreseId,
+    required HomeworkKind kind,
+    required String title,
+    required String body,
+    String? studentId,
+    DateTime? dueOn,
+  }) async {
+    calls.add('create ${kind.name} $title $studentId $dueOn');
+    homeworkList.insert(
+      0,
+      Homework(
+        id: 'h${homeworkList.length + 1}',
+        kind: kind,
+        title: title,
+        body: body,
+        createdAt: DateTime(2026, 12, 26),
+        studentId: studentId,
+        dueOn: dueOn,
+      ),
+    );
+    return const Ok(null);
+  }
+
+  @override
+  Future<Result<void, AppFailure>> delete(String id) async {
+    calls.add('delete $id');
+    homeworkList.removeWhere((h) => h.id == id);
+    return const Ok(null);
+  }
+
+  @override
+  Future<Result<void, AppFailure>> submit(String id) async {
+    calls.add('submit $id');
+    _set(id, 'u1', HomeworkState.submitted, '');
+    return const Ok(null);
+  }
+
+  @override
+  Future<Result<void, AppFailure>> review({
+    required String id,
+    required String studentId,
+    required bool approve,
+    required String feedback,
+  }) async {
+    calls.add('review $id $studentId $approve $feedback');
+    _set(
+      id,
+      studentId,
+      approve ? HomeworkState.approved : HomeworkState.waiting,
+      feedback,
+    );
+    return const Ok(null);
+  }
+
+  void _set(String id, String student, HomeworkState state, String feedback) {
+    final i = homeworkList.indexWhere((h) => h.id == id);
+    final h = homeworkList[i];
+    homeworkList[i] = Homework(
+      id: h.id,
+      kind: h.kind,
+      title: h.title,
+      body: h.body,
+      createdAt: h.createdAt,
+      studentId: h.studentId,
+      dueOn: h.dueOn,
+      submissions: [
+        ...h.submissions.where((s) => s.studentId != student),
+        HomeworkSubmission(
+          studentId: student,
+          state: state,
+          doneAt: state == HomeworkState.waiting ? null : DateTime(2026, 12),
+          feedback: feedback,
+        ),
+      ],
+    );
+  }
+}
+
+class FakeHatimRepository implements HatimRepository {
+  final hatimList = <Hatim>[];
+  final List<HatimPart> partList = [
+    for (var i = 1; i <= 30; i++)
+      HatimPart(part: i, taken: false, done: false, mine: false),
+  ];
+  final calls = <String>[];
+
+  @override
+  Future<Result<List<Hatim>, AppFailure>> list(String medreseId) async =>
+      Ok(List.of(hatimList));
+
+  @override
+  Future<Result<void, AppFailure>> open({
+    required String medreseId,
+    required String title,
+  }) async {
+    calls.add('open $title');
+    hatimList.insert(
+      0,
+      Hatim(id: 'k1', title: title, createdAt: DateTime(2026, 12, 26)),
+    );
+    return const Ok(null);
+  }
+
+  @override
+  Future<Result<void, AppFailure>> delete(String id) async {
+    calls.add('delete $id');
+    hatimList.removeWhere((h) => h.id == id);
+    return const Ok(null);
+  }
+
+  @override
+  Future<Result<List<HatimPart>, AppFailure>> parts(String hatimId) async =>
+      Ok(List.of(partList));
+
+  @override
+  Future<Result<void, AppFailure>> take(String hatimId, int part) async =>
+      _set('take', part, taken: true, done: false);
+
+  @override
+  Future<Result<void, AppFailure>> release(String hatimId, int part) async =>
+      _set('release', part, taken: false, done: false);
+
+  @override
+  Future<Result<void, AppFailure>> complete(String hatimId, int part) async =>
+      _set('complete', part, taken: true, done: true);
+
+  Result<void, AppFailure> _set(
+    String call,
+    int part, {
+    required bool taken,
+    required bool done,
+  }) {
+    calls.add('$call $part');
+    partList[part - 1] = HatimPart(
+      part: part,
+      taken: taken,
+      done: done,
+      mine: taken,
+    );
+    return const Ok(null);
+  }
+}
+
+class FakeChatRepository implements ChatRepository {
+  final chatList = <Chat>[];
+  final messageList = <ChatMessage>[];
+  final calls = <String>[];
+  final _changes = StreamController<void>.broadcast();
+
+  @override
+  Future<Result<List<Chat>, AppFailure>> chats(String medreseId) async =>
+      Ok(List.of(chatList));
+
+  @override
+  Future<Result<String, AppFailure>> open({
+    required String medreseId,
+    required String otherId,
+  }) async {
+    calls.add('open $otherId');
+    return const Ok('chat1');
+  }
+
+  @override
+  Stream<List<ChatMessage>> messages(String chatId) async* {
+    yield List.of(messageList);
+    yield* _changes.stream.map((_) => List.of(messageList));
+  }
+
+  @override
+  Future<Result<void, AppFailure>> send(String chatId, String body) async {
+    calls.add('send $body');
+    messageList.insert(
+      0,
+      ChatMessage(
+        id: 'msg${messageList.length + 1}',
+        senderId: 'u1',
+        body: body,
+        createdAt: DateTime(2026, 12, 26, 10),
+      ),
+    );
+    _changes.add(null);
+    return const Ok(null);
+  }
+
+  @override
+  Future<Result<void, AppFailure>> deleteMessage(String id) async {
+    calls.add('delete $id');
+    messageList.removeWhere((m) => m.id == id);
+    _changes.add(null);
+    return const Ok(null);
+  }
+
+  @override
+  Future<Result<void, AppFailure>> markRead(String chatId) async {
+    calls.add('read $chatId');
+    return const Ok(null);
+  }
+
+  @override
+  Future<Result<void, AppFailure>> report({
+    required String messageId,
+    required ReportReason reason,
+    required String note,
+  }) async {
+    calls.add('report $messageId ${reason.name}');
+    return const Ok(null);
+  }
+}
+
+class FakeInsightRepository implements InsightRepository {
+  FakeInsightRepository({this.given = false});
+
+  bool given;
+  final insightMap = <String, StudentInsight?>{};
+  final calls = <String>[];
+
+  @override
+  Future<Result<bool, AppFailure>> hasConsent() async => Ok(given);
+
+  @override
+  Future<Result<void, AppFailure>> giveConsent() async {
+    calls.add('give');
+    given = true;
+    return const Ok(null);
+  }
+
+  @override
+  Future<Result<void, AppFailure>> revokeConsent() async {
+    calls.add('revoke');
+    given = false;
+    return const Ok(null);
+  }
+
+  @override
+  Future<Result<void, AppFailure>> logVisit() async {
+    calls.add('visit');
+    return const Ok(null);
+  }
+
+  @override
+  Future<Result<Map<String, StudentInsight?>, AppFailure>> insights(
+    String medreseId,
+  ) async => Ok(Map.of(insightMap));
+}
+
+class FakeTeacherRankRepository implements TeacherRankRepository {
+  final rankMap = <String, TeacherRank>{};
+  TeacherProgress progress = const TeacherProgress(
+    points: 0,
+    rank: TeacherRank.mulazim,
+    levelAt: 0,
+    nextAt: 100,
+    week: 0,
+    sources: {},
+  );
+
+  @override
+  Future<Result<Map<String, TeacherRank>, AppFailure>> ranks(
+    String medreseId,
+  ) async => Ok(Map.of(rankMap));
+
+  @override
+  Future<Result<TeacherProgress, AppFailure>> myProgress(
+    String medreseId,
+  ) async => Ok(progress);
+}
+
+class FakeJourneyRepository implements JourneyRepository {
+  final entryList = <TaskEntry>[];
+
+  @override
+  Future<Result<List<TaskEntry>, AppFailure>> entries(String userId) async =>
+      Ok(List.of(entryList));
+}

@@ -9,6 +9,7 @@ import 'package:e_medrese/presentation/features/courses/course_reviews_page.dart
 import 'package:e_medrese/presentation/features/courses/course_search_page.dart';
 import 'package:e_medrese/presentation/features/courses/lesson_page.dart';
 import 'package:e_medrese/presentation/features/courses/my_courses_page.dart';
+import 'package:e_medrese/presentation/widgets/notification_bell.dart';
 import 'package:e_medrese/presentation/widgets/result_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -80,6 +81,7 @@ class _OnlineMedresePageState extends ConsumerState<OnlineMedresePage> {
               icon: const Icon(Icons.video_settings_outlined),
               onPressed: () => context.push(const AdminCoursesPage()),
             ),
+          const NotificationBell(),
         ],
       ),
       body: ResultListView<Course>(

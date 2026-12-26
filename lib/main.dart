@@ -1,4 +1,5 @@
 import 'package:e_medrese/core/constants/supabase_config.dart';
+import 'package:e_medrese/core/theme/app_theme.dart';
 import 'package:e_medrese/data/repositories/auth_repository.dart';
 import 'package:e_medrese/data/repositories/settings_repository.dart';
 import 'package:e_medrese/presentation/features/auth/login_page.dart';
@@ -68,7 +69,8 @@ class _AppState extends ConsumerState<App> {
       key: ValueKey(session.valueOrNull?.user.id),
       title: 'e-Medrese',
       debugShowCheckedModeBanner: false,
-      darkTheme: ThemeData(brightness: Brightness.dark),
+      theme: appTheme(Brightness.light),
+      darkTheme: appTheme(Brightness.dark),
       themeMode: settings.themeMode,
       // Açık sayfaların da üstünü örter; güncellenene kadar kullanılamaz.
       builder: (context, child) {

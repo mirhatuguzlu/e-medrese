@@ -1,19 +1,24 @@
 import 'dart:async';
 
-import 'package:e_medrese/core/core.dart';
+import 'package:e_medrese/core/theme/app_theme.dart';
 import 'package:e_medrese/data/repositories/auth_repository.dart';
+import 'package:e_medrese/data/repositories/insight_repository.dart';
 import 'package:e_medrese/data/repositories/notification_repository.dart';
 import 'package:e_medrese/presentation/features/courses/online_medrese_page.dart';
+import 'package:e_medrese/presentation/features/discover/discover_page.dart';
 import 'package:e_medrese/presentation/features/home/home_page.dart';
-import 'package:e_medrese/presentation/features/notifications/notifications_page.dart';
 import 'package:e_medrese/presentation/features/notifications/open_notification.dart';
 import 'package:e_medrese/presentation/features/profile/profile_page.dart';
 import 'package:e_medrese/presentation/features/tasks/tasks_tab_page.dart';
+import 'package:e_medrese/presentation/widgets/kandil.dart';
+import 'package:e_medrese/presentation/widgets/panel.dart';
 import 'package:e_medrese/services/push_service.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Ana sekmeler, menüdeki sırasıyla.
+/// Ana sekmeler, menüdeki sırasıyla. Medrese, Dersler, ortadaki düğme ve
+/// Profil eski menüdeki yerlerinde durur.
 enum MainTab {
   /// Medreselerim.
   medreses,
@@ -21,18 +26,18 @@ enum MainTab {
   /// Online Medrese (kurslar).
   online,
 
-  /// Görev takibi (ana sayfa, ortadaki büyük düğme).
+  /// Bugün: görevler (ana sayfa, ortadaki büyük düğme).
   tasks,
 
-  /// Bildirimler.
-  notifications,
+  /// Keşfet: vakitler, ibadet araçları ve oyunlar.
+  discover,
 
   /// Profil.
   profile,
 }
 
 /// Seçili ana sekme; bildirimler de değiştirir (bkz. openNotification).
-/// Kullanıcı değişince Görev takibi'ne döner.
+/// Kullanıcı değişince Bugün'e döner.
 final mainTabProvider = StateProvider<MainTab>((ref) {
   ref.watch(sessionProvider.select((s) => s.valueOrNull?.user.id));
   return MainTab.tasks;
@@ -52,12 +57,19 @@ class MainShell extends ConsumerStatefulWidget {
 
 class _MainShellState extends ConsumerState<MainShell> {
   late final List<StreamSubscription<Object?>> _subscriptions;
+  late final AppLifecycleListener _lifecycle;
 
   @override
   void initState() {
     super.initState();
     final push = ref.read(pushServiceProvider);
     unawaited(push.register());
+    // Giriş saatleri yalnız alışkanlık analizine rıza verildiyse yazılır
+    // (kuralı sunucu uygular).
+    void logVisit() =>
+        unawaited(ref.read(insightRepositoryProvider).logVisit());
+    logVisit();
+    _lifecycle = AppLifecycleListener(onResume: logVisit);
     _subscriptions = [
       push.received.listen((_) {
         ref
@@ -73,30 +85,23 @@ class _MainShellState extends ConsumerState<MainShell> {
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     for (final s in _subscriptions) {
       unawaited(s.cancel());
     }
     super.dispose();
   }
 
-  Future<void> _select(MainTab tab) async {
+  void _select(MainTab tab) {
+    unawaited(HapticFeedback.selectionClick());
     ref.read(mainTabProvider.notifier).state = tab;
-    if (tab != MainTab.notifications) return;
-    // Önce liste yenilenir ki yeni gelenler bu açılışta kalın görünsün.
-    ref.invalidate(notificationsProvider);
-    await ref.read(notificationsProvider.future);
-    await ref.read(notificationRepositoryProvider).markAllRead();
-    ref.invalidate(unreadCountProvider);
   }
 
   @override
   Widget build(BuildContext context) {
     final tab = ref.watch(mainTabProvider);
-    final unread = switch (ref.watch(unreadCountProvider)) {
-      AsyncData(value: Ok(:final value)) => value,
-      _ => 0,
-    };
     final theme = Theme.of(context);
+    final colors = theme.colorScheme;
 
     return Scaffold(
       // İçerik menünün arkasından akar.
@@ -107,13 +112,13 @@ class _MainShellState extends ConsumerState<MainShell> {
           HomePage(),
           OnlineMedresePage(),
           TasksTabPage(),
-          NotificationsPage(),
+          DiscoverPage(),
           ProfilePage(),
         ],
       ),
       bottomNavigationBar: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
           // Ortadaki düğme şeritten taşar; dokunulabilsin diye yükseklik
           // taşan kısmı da kapsar.
           child: SizedBox(
@@ -122,10 +127,14 @@ class _MainShellState extends ConsumerState<MainShell> {
               alignment: Alignment.bottomCenter,
               children: [
                 Material(
-                  elevation: 8,
-                  shadowColor: Colors.black26,
-                  color: theme.colorScheme.surface,
-                  borderRadius: BorderRadius.circular(32),
+                  elevation: 6,
+                  shadowColor: Colors.black38,
+                  color: colors.surfaceContainerLow,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(26),
+                    side: BorderSide(color: colors.outlineVariant),
+                  ),
+                  clipBehavior: Clip.antiAlias,
                   child: SizedBox(
                     height: _barHeight,
                     child: Row(
@@ -133,38 +142,55 @@ class _MainShellState extends ConsumerState<MainShell> {
                         _item(
                           MainTab.medreses,
                           Icons.mosque_outlined,
-                          'Medreselerim',
+                          Icons.mosque,
+                          'Medrese',
                         ),
-                        _item(MainTab.online, Icons.school_outlined, 'Online'),
-                        _item(MainTab.tasks, null, 'Görev takibi'),
                         _item(
-                          MainTab.notifications,
-                          Icons.notifications_outlined,
-                          'Bildirimler',
-                          badge: unread,
+                          MainTab.online,
+                          Icons.school_outlined,
+                          Icons.school,
+                          'Dersler',
                         ),
-                        _item(MainTab.profile, Icons.person_outline, 'Profil'),
+                        _item(MainTab.tasks, null, null, 'Bugün'),
+                        _item(
+                          MainTab.discover,
+                          Icons.explore_outlined,
+                          Icons.explore,
+                          'Keşfet',
+                        ),
+                        _item(
+                          MainTab.profile,
+                          Icons.person_outline,
+                          Icons.person,
+                          'Profil',
+                        ),
                       ],
                     ),
                   ),
                 ),
                 Positioned(
                   top: 0,
-                  child: Material(
-                    elevation: 6,
-                    shape: const CircleBorder(),
-                    color: theme.colorScheme.primary,
-                    child: InkWell(
-                      customBorder: const CircleBorder(),
-                      onTap: () => _select(MainTab.tasks),
-                      child: SizedBox.square(
-                        dimension: 64,
-                        child: Icon(
-                          tab == MainTab.tasks
-                              ? Icons.task_alt
-                              : Icons.task_alt_outlined,
-                          size: 32,
-                          color: theme.colorScheme.onPrimary,
+                  child: Semantics(
+                    button: true,
+                    label: 'Bugün',
+                    excludeSemantics: true,
+                    child: Material(
+                      elevation: 4,
+                      shape: const ArchBorder(),
+                      color: Cini.yesil,
+                      child: InkWell(
+                        customBorder: const ArchBorder(),
+                        onTap: () => _select(MainTab.tasks),
+                        child: SizedBox(
+                          width: 60,
+                          height: 64,
+                          child: Center(
+                            child: Kandil(
+                              lit: tab == MainTab.tasks,
+                              size: 30,
+                              color: Colors.white70,
+                            ),
+                          ),
                         ),
                       ),
                     ),
@@ -178,44 +204,45 @@ class _MainShellState extends ConsumerState<MainShell> {
     );
   }
 
-  static const double _barHeight = 68;
-  static const double _lift = 22;
+  static const double _barHeight = 66;
+  static const double _lift = 24;
 
-  /// Menüdeki bir sekme: simge ve altında yazı, seçiliyse renkli.
+  /// Menüdeki bir sekme: simge ve altında yazı, seçiliyse dolu ve renkli.
   /// [icon] `null` ise ortadaki büyük düğmenin yeri; yalnız yazı çizilir.
-  Widget _item(MainTab tab, IconData? icon, String label, {int badge = 0}) {
+  Widget _item(MainTab tab, IconData? icon, IconData? active, String label) {
     final theme = Theme.of(context);
     final selected = ref.watch(mainTabProvider) == tab;
     final color = selected
         ? theme.colorScheme.primary
         : theme.colorScheme.onSurfaceVariant;
     return Expanded(
-      child: Tooltip(
-        message: label,
-        child: InkWell(
-          onTap: () => _select(tab),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              if (icon != null)
-                Badge(
-                  isLabelVisible: badge > 0,
-                  label: Text('$badge'),
-                  child: Icon(icon, color: color),
-                ),
-              const SizedBox(height: 4),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  label,
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: color,
-                    fontWeight: selected ? FontWeight.bold : null,
+      child: Semantics(
+        selected: selected,
+        child: Tooltip(
+          message: label,
+          child: InkWell(
+            onTap: () => _select(tab),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                if (icon != null) Icon(selected ? active : icon, color: color),
+                const SizedBox(height: 3),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 2),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      label,
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: color,
+                        fontWeight: selected ? FontWeight.w800 : null,
+                      ),
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 12),
-            ],
+                const SizedBox(height: 9),
+              ],
+            ),
           ),
         ),
       ),

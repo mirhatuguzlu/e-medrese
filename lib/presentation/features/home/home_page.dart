@@ -4,6 +4,7 @@ import 'package:e_medrese/domain/entities/medrese.dart';
 import 'package:e_medrese/presentation/features/medrese/create_medrese_page.dart';
 import 'package:e_medrese/presentation/features/medrese/join_medrese_page.dart';
 import 'package:e_medrese/presentation/features/medrese/medrese_page.dart';
+import 'package:e_medrese/presentation/widgets/notification_bell.dart';
 import 'package:e_medrese/presentation/widgets/result_view.dart';
 import 'package:e_medrese/presentation/widgets/tile_card.dart';
 import 'package:flutter/material.dart';
@@ -29,6 +30,7 @@ class HomePage extends ConsumerWidget {
         icon: const Icon(Icons.add),
         onPressed: () => context.push(const CreateMedresePage()),
       ),
+      const NotificationBell(),
     ];
     final value = ref.watch(myMedresesProvider);
     if (value case AsyncData(value: Ok(value: [final m]))) {

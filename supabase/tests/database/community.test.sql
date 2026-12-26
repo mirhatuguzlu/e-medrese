@@ -80,13 +80,13 @@ delete from posts where body = 'kurucu';
 select is((select count(*)::int from posts where body = 'kurucu'), 1, 'hoca kurucunun paylaşımını silemez');
 
 -- Mesajlaşma ve çıkarılma
-select pg_temp.login('00000000-0000-0000-0000-000000000003');
+select pg_temp.login('00000000-0000-0000-0000-000000000004');
 set local role postgres;
 create temp table conv (id uuid);
 grant all on conv to authenticated;
 set local role authenticated;
-insert into conv select create_conversation('10000000-0000-0000-0000-000000000001',
-  array['00000000-0000-0000-0000-000000000004'::uuid]);
+insert into conv select open_direct_chat('10000000-0000-0000-0000-000000000001',
+  '00000000-0000-0000-0000-000000000001');
 insert into messages (conversation_id, body) select id, 'merhaba' from conv;
 
 select pg_temp.login('00000000-0000-0000-0000-000000000002');
@@ -113,8 +113,8 @@ select is((select count(*)::int from announcements), 0, 'kurucu duyuru siler');
 -- Yabancı
 select pg_temp.login('00000000-0000-0000-0000-000000000005');
 select is((select count(*)::int from medreses), 0, 'yabancı medreseyi göremez');
-select throws_ok($$ select create_conversation('10000000-0000-0000-0000-000000000001',
-  array['00000000-0000-0000-0000-000000000001'::uuid]) $$, 'not allowed', 'yabancı sohbet açamaz');
+select throws_ok($$ select open_direct_chat('10000000-0000-0000-0000-000000000001',
+  '00000000-0000-0000-0000-000000000001') $$, 'not allowed', 'yabancı sohbet açamaz');
 
 select * from finish();
 rollback;

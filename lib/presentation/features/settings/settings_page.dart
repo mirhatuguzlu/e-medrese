@@ -1,5 +1,6 @@
 import 'package:e_medrese/core/core.dart';
 import 'package:e_medrese/presentation/features/courses/course_consent_page.dart';
+import 'package:e_medrese/presentation/features/legal/insight_consent_page.dart';
 import 'package:e_medrese/presentation/features/legal/legal_text_page.dart';
 import 'package:e_medrese/presentation/features/legal/task_consent_page.dart';
 import 'package:e_medrese/presentation/features/profile/delete_account_page.dart';
@@ -55,6 +56,11 @@ class SettingsPage extends StatelessWidget {
             Icons.fact_check_outlined,
             'Görev takibi rızası',
             const TaskConsentPage(),
+          ),
+          item(
+            Icons.psychology_outlined,
+            'Alışkanlık analizi rızası',
+            const InsightConsentPage(),
           ),
           item(
             Icons.school_outlined,
