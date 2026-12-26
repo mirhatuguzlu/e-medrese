@@ -2,7 +2,7 @@ begin;
 set local role postgres;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(19);
+select plan(20);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000e1', 'm-hoca@test.com'),
@@ -52,9 +52,13 @@ select pg_temp.login('00000000-0000-0000-0000-0000000000e2');
 insert into messages (conversation_id, body) select id, 'İkinci' from c;
 select throws_ok($$ select report_message((select id from messages limit 1), 'insult') $$, 'not allowed', 'kendi mesajı şikayet edilmez');
 select pg_temp.login('00000000-0000-0000-0000-0000000000e1');
-select is((select count(*)::int from notifications where kind = 'message'), 1, 'okunmamış bildirim varken yenisi yazılmaz');
+select is((select count(*)::int from notifications where kind = 'message'), 2, 'okuduktan sonra gelen mesaj yeniden bildirilir');
+select pg_temp.login('00000000-0000-0000-0000-0000000000e2');
+insert into messages (conversation_id, body) select id, 'Üçüncü' from c;
+select pg_temp.login('00000000-0000-0000-0000-0000000000e1');
+select is((select count(*)::int from notifications where kind = 'message'), 2, 'okunmamış bildirim varken yenisi yazılmaz');
 delete from messages;
-select is((select count(*)::int from messages), 2, 'başkasının mesajı silinemez');
+select is((select count(*)::int from messages), 3, 'başkasının mesajı silinemez');
 
 select pg_temp.login('00000000-0000-0000-0000-0000000000e3');
 select is((select count(*)::int from messages), 0, 'üçüncü kişi mesajları görmez');

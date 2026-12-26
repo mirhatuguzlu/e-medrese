@@ -1,6 +1,6 @@
 # Künye ve İletişim
 
-e-Medrese, medreselerin duyuru, paylaşım ve görev takibi için kullandığı bir mobil uygulamadır.
+e-Medrese, medreselerin duyuru, paylaşım, mesajlaşma, ödev ve görev takibi için kullandığı bir mobil uygulamadır.
 
 # Yer sağlayıcı ve veri sorumlusu
 
@@ -12,7 +12,7 @@ E-posta: dev.mirhat@gmail.com
 
 # Hukuka aykırı içerik ve şikayet
 
-Bir paylaşım ya da yorum hukuka aykırıysa, kişilik haklarını ihlal ediyorsa ya da kişisel verileri ifşa ediyorsa içeriğin yanındaki bayrak simgesiyle (Şikayet et) bildirebilirsin. Şikayetler incelenir; hukuka aykırı bulunan içerik kaldırılır.
+Bir paylaşım, yorum ya da mesaj hukuka aykırıysa, kişilik haklarını ihlal ediyorsa ya da kişisel verileri ifşa ediyorsa içeriğin yanındaki bayrak simgesiyle (Şikayet et) bildirebilirsin. Şikayetler incelenir; hukuka aykırı bulunan içerik kaldırılır.
 
 Uygulama kullanıcısı değilsen ya da bir mahkeme veya kurum kararı iletmek istiyorsan yukarıdaki e-posta adresine yazabilirsin.
 

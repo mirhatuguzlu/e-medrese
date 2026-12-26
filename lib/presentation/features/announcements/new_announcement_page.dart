@@ -72,7 +72,7 @@ class _NewAnnouncementPageState extends ConsumerState<NewAnnouncementPage> {
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
           children: [
             TextFormField(
               controller: _title,

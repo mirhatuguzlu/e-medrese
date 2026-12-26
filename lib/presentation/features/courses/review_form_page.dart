@@ -1,4 +1,5 @@
 import 'package:e_medrese/core/core.dart';
+import 'package:e_medrese/core/theme/app_theme.dart';
 import 'package:e_medrese/data/repositories/course_repository.dart';
 import 'package:e_medrese/domain/entities/course.dart';
 import 'package:e_medrese/presentation/widgets/loading_button.dart';
@@ -61,7 +62,7 @@ class _ReviewFormPageState extends ConsumerState<ReviewFormPage> {
           ..invalidate(courseReviewsProvider(widget.courseId))
           ..invalidate(courseRatingsProvider);
         Navigator.of(context).pop();
-        context.showMessage('Değerlendirmen kaydedildi. Teşekkürler!');
+        context.showMessage('Değerlendirmen kaydedildi, teşekkürler.');
       case Err(:final error):
         context.showMessage(error.message);
     }
@@ -87,7 +88,7 @@ class _ReviewFormPageState extends ConsumerState<ReviewFormPage> {
                     i <= _rating
                         ? Icons.star_rounded
                         : Icons.star_outline_rounded,
-                    color: const Color(0xFFF5A623),
+                    color: Cini.altin,
                   ),
                 ),
             ],

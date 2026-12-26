@@ -20,6 +20,12 @@ class CityNotifier extends Notifier<City?> {
     return cities.where((c) => c.name == name).firstOrNull;
   }
 
+  /// Seçimi siler.
+  Future<void> clear() async {
+    state = null;
+    await ref.read(sharedPreferencesProvider).remove(_key);
+  }
+
   /// Şehri değiştirir.
   Future<void> select(City city) async {
     state = city;
@@ -43,4 +49,12 @@ PrayerDay prayerDay(City city, DateTime day) {
     Vakit.aksam: t.maghrib.toLocal(),
     Vakit.yatsi: t.isha.toLocal(),
   });
+}
+
+/// [now]'dan sonraki ilk vakit ve saati; yatsıdan sonra yarının imsakı.
+({Vakit vakit, DateTime time}) nextVakit(City city, DateTime now) {
+  final today = prayerDay(city, now);
+  if (today.next(now) case final v?) return (vakit: v, time: today.times[v]!);
+  final tomorrow = prayerDay(city, DateTime(now.year, now.month, now.day + 1));
+  return (vakit: Vakit.imsak, time: tomorrow.times[Vakit.imsak]!);
 }

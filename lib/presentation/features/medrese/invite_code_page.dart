@@ -15,49 +15,48 @@ class InviteCodePage extends StatelessWidget {
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(title: const Text('Davet kodu')),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                medrese.name,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.titleLarge,
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'Öğrencilerin bu kodla medresene katılabilir.',
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 32),
-              SelectableText(
-                medrese.inviteCode,
-                style: theme.textTheme.displaySmall?.copyWith(
-                  letterSpacing: 6,
-                  fontWeight: FontWeight.bold,
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+        children: [
+          Text(medrese.name, style: theme.textTheme.headlineSmall),
+          const SizedBox(height: 8),
+          Text(
+            'Öğrencilerin bu kodla medresene katılabilir.',
+            style: theme.textTheme.bodyLarge,
+          ),
+          const SizedBox(height: 24),
+          Card(
+            margin: EdgeInsets.zero,
+            color: theme.colorScheme.primaryContainer,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 36),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: SelectableText(
+                  medrese.inviteCode,
+                  style: theme.textTheme.displaySmall?.copyWith(
+                    color: theme.colorScheme.onPrimaryContainer,
+                    letterSpacing: 6,
+                  ),
                 ),
               ),
-              const SizedBox(height: 24),
-              FilledButton.icon(
-                icon: const Icon(Icons.copy),
-                label: const Text('Kodu kopyala'),
-                onPressed: () async {
-                  await Clipboard.setData(
-                    ClipboardData(text: medrese.inviteCode),
-                  );
-                  if (!context.mounted) return;
-                  ScaffoldMessenger.of(context)
-                    ..hideCurrentSnackBar()
-                    ..showSnackBar(
-                      const SnackBar(content: Text('Kod kopyalandı.')),
-                    );
-                },
-              ),
-            ],
+            ),
           ),
-        ),
+          const SizedBox(height: 24),
+          FilledButton.icon(
+            icon: const Icon(Icons.copy),
+            label: const Text('Kodu kopyala'),
+            onPressed: () async {
+              await Clipboard.setData(ClipboardData(text: medrese.inviteCode));
+              if (!context.mounted) return;
+              ScaffoldMessenger.of(context)
+                ..hideCurrentSnackBar()
+                ..showSnackBar(
+                  const SnackBar(content: Text('Kod kopyalandı.')),
+                );
+            },
+          ),
+        ],
       ),
     );
   }

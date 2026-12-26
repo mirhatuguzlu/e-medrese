@@ -1,4 +1,5 @@
 import 'package:e_medrese/core/core.dart';
+import 'package:e_medrese/core/theme/app_theme.dart';
 import 'package:e_medrese/data/repositories/auth_repository.dart';
 import 'package:e_medrese/data/repositories/reward_repository.dart';
 import 'package:e_medrese/data/repositories/task_repository.dart';
@@ -7,6 +8,7 @@ import 'package:e_medrese/domain/entities/reward.dart';
 import 'package:e_medrese/domain/entities/task.dart';
 import 'package:e_medrese/presentation/features/rewards/rewards_page.dart';
 import 'package:e_medrese/presentation/features/tasks/student_tasks_section.dart';
+import 'package:e_medrese/presentation/widgets/panel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -96,9 +98,12 @@ class GoalCard extends ConsumerWidget {
     final reward = rewards.where((r) => r.id == goal?.rewardId).firstOrNull;
     if (goal == null || reward == null) {
       return Card(
-        margin: const EdgeInsets.only(bottom: 12),
+        margin: const EdgeInsets.fromLTRB(16, 0, 16, 20),
         child: ListTile(
-          leading: const Icon(Icons.card_giftcard),
+          leading: const ArchIcon(
+            icon: Icons.card_giftcard,
+            color: Cini.mercan,
+          ),
           title: const Text('Bir ödülü hedef seç'),
           subtitle: const Text(
             'Hedefine göre her gün ne yapacağını gösteririz.',
@@ -138,19 +143,20 @@ class GoalCard extends ConsumerWidget {
       style: theme.textTheme.titleMedium,
     );
     final points =
-        '${formatPoints(total)} / ${formatPoints(reward.points)} puan · '
+        '${formatPoints(total)} / ${formatPoints(reward.points)} puan, '
         'bitiş ${formatShortDate(goal.deadline)}';
 
     // Öneri yoksa açılacak bir şey yok: dokununca Ödüller açılır.
     if (pending || plan.remaining == 0 || plan.weeks == 0) {
       return Card(
-        margin: const EdgeInsets.only(bottom: 12),
+        margin: const EdgeInsets.fromLTRB(16, 0, 16, 20),
         child: ListTile(
+          leading: const ArchIcon(icon: Icons.flag, color: Cini.mercan),
           title: title,
           subtitle: Text(
             '$points\n${switch ((pending, plan.remaining)) {
               (true, _) => 'Ödülünü istedin; hocan teslim edecek.',
-              (_, 0) => 'Ödüle ulaştın! Dokun ve ödülünü iste.',
+              (_, 0) => 'Ödüle ulaştın. Dokun ve ödülünü iste.',
               _ => 'Süre doldu. Dokun ve yeni bir bitiş günü seç.',
             }}',
           ),
@@ -162,10 +168,10 @@ class GoalCard extends ConsumerWidget {
 
     // Kapalı başlar: altındaki görev kartları ekranda kalsın.
     return Card(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 20),
       clipBehavior: Clip.antiAlias,
       child: ExpansionTile(
-        leading: const Icon(Icons.flag_outlined),
+        leading: const ArchIcon(icon: Icons.flag, color: Cini.mercan),
         title: title,
         subtitle: Text(
           '$points\n'

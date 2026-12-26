@@ -69,15 +69,15 @@ class _NotificationPermissionPageState
                 Text(
                   granted ? 'Bildirimler açık' : 'Bildirimler kapalı',
                   textAlign: TextAlign.center,
-                  style: theme.textTheme.titleLarge,
+                  style: theme.textTheme.headlineSmall,
                 ),
                 const SizedBox(height: 8),
                 Text(
                   granted
                       ? 'Duyuru, yorum, görev ve ders bildirimleri telefonuna '
                             'gelir. Kapatmak için telefonun ayarlarını aç.'
-                      : 'Telefonuna bildirim gelmez; yine de Bildirimler '
-                            'sekmesinde görünürler.',
+                      : 'Telefonuna bildirim gelmez; yine de uygulamadaki '
+                            'zile dokununca görünürler.',
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 24),

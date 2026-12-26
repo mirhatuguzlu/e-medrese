@@ -58,10 +58,7 @@ class _EditNamePageState extends ConsumerState<EditNamePage> {
             autofocus: true,
             maxLength: EditNamePage.maxLength,
             textCapitalization: TextCapitalization.words,
-            decoration: const InputDecoration(
-              labelText: 'Ad soyad',
-              border: OutlineInputBorder(),
-            ),
+            decoration: const InputDecoration(labelText: 'Ad soyad'),
             validator: (v) => (v ?? '').trim().isEmpty ? 'Adını yaz.' : null,
             onFieldSubmitted: (_) => _save(),
           ),

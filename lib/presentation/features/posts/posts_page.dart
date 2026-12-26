@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:e_medrese/core/core.dart';
+import 'package:e_medrese/core/theme/app_theme.dart';
 import 'package:e_medrese/data/repositories/feed_repository.dart';
 import 'package:e_medrese/domain/entities/feed.dart';
 import 'package:e_medrese/domain/entities/medrese.dart';
@@ -35,15 +36,25 @@ class PostsPage extends ConsumerWidget {
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: () => context.push(PostPage(medrese: medrese, post: p)),
-            child: PostContent(
-              medreseId: medrese.id,
-              post: p,
-              author: authorLabel(
-                ref,
-                medreseId: medrese.id,
-                authorId: p.authorId,
-                name: p.authorName,
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                PostContent(
+                  medreseId: medrese.id,
+                  post: p,
+                  author: authorLabel(
+                    ref,
+                    medreseId: medrese.id,
+                    authorId: p.authorId,
+                    name: p.authorName,
+                  ),
+                ),
+                const Divider(height: 1, indent: 20, endIndent: 20),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 14),
+                  child: _CommentCount(count: p.commentCount),
+                ),
+              ],
             ),
           ),
         ),
@@ -80,7 +91,7 @@ class PostContent extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -96,10 +107,12 @@ class PostContent extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(author, style: theme.textTheme.titleSmall),
+                    Text(author, style: theme.textTheme.titleMedium),
                     Text(
                       postedAt(post.createdAt, edited: post.edited),
-                      style: theme.textTheme.bodySmall,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   ],
                 ),
@@ -107,29 +120,47 @@ class PostContent extends ConsumerWidget {
             ],
           ),
           if (post.body.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            Text(post.body),
+            const SizedBox(height: 14),
+            Text(post.body, style: theme.textTheme.bodyLarge),
           ],
           for (final f in post.files) _FileTile(file: f),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Icon(
-                Icons.mode_comment_outlined,
-                size: 16,
-                color: theme.hintColor,
-              ),
-              const SizedBox(width: 6),
-              Text('${post.commentCount}', style: theme.textTheme.bodySmall),
-            ],
-          ),
         ],
       ),
     );
   }
 }
 
-/// Paylaşımdaki dosya satırı; dokununca dosya açılır.
+/// Akıştaki kartın altında yorum sayısı.
+class _CommentCount extends StatelessWidget {
+  const _CommentCount({required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(
+      children: [
+        Icon(
+          Icons.mode_comment_outlined,
+          size: 20,
+          color: theme.colorScheme.primary,
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            count == 0 ? 'İlk yorumu sen yaz' : '$count yorum',
+            style: theme.textTheme.titleSmall?.copyWith(
+              color: theme.colorScheme.primary,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Paylaşımdaki dosya: fotoğraf büyük, PDF satır olarak; dokununca açılır.
 class _FileTile extends ConsumerWidget {
   const _FileTile({required this.file});
 
@@ -138,30 +169,43 @@ class _FileTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final repo = ref.watch(feedRepositoryProvider);
+    void open() => context.push(PostFilePage(file: file));
     return Card.outlined(
-      margin: const EdgeInsets.only(top: 8),
+      margin: const EdgeInsets.only(top: 12),
       clipBehavior: Clip.antiAlias,
-      child: ListTile(
-        leading: switch (file.kind) {
-          PostFileKind.image => ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: CachedNetworkImage(
-              imageUrl: repo.fileUrl(file),
-              cacheKey: file.path,
-              httpHeaders: repo.fileHeaders,
-              width: 48,
-              height: 48,
-              fit: BoxFit.cover,
-              errorWidget: (_, _, _) => const Icon(Icons.image_outlined),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.field),
+        side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+      ),
+      child: switch (file.kind) {
+        PostFileKind.image => Semantics(
+          button: true,
+          label: 'Fotoğraf: ${file.name}',
+          child: InkWell(
+            onTap: open,
+            child: AspectRatio(
+              aspectRatio: 4 / 3,
+              child: CachedNetworkImage(
+                imageUrl: repo.fileUrl(file),
+                cacheKey: file.path,
+                httpHeaders: repo.fileHeaders,
+                // Akışta tam boy çözmek belleği doldurur.
+                memCacheWidth: 1080,
+                fit: BoxFit.cover,
+                errorWidget: (_, _, _) =>
+                    const Center(child: Icon(Icons.image_outlined, size: 40)),
+              ),
             ),
           ),
-          PostFileKind.pdf => const Icon(Icons.picture_as_pdf_outlined),
-        },
-        title: Text(file.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-        subtitle: Text(formatBytes(file.size)),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: () => context.push(PostFilePage(file: file)),
-      ),
+        ),
+        PostFileKind.pdf => ListTile(
+          leading: const Icon(Icons.picture_as_pdf_outlined, size: 32),
+          title: Text(file.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+          subtitle: Text(formatBytes(file.size)),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: open,
+        ),
+      },
     );
   }
 }

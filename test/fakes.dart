@@ -33,6 +33,7 @@ import 'package:e_medrese/domain/entities/reward.dart';
 import 'package:e_medrese/domain/entities/student_insight.dart';
 import 'package:e_medrese/domain/entities/task.dart';
 import 'package:e_medrese/domain/entities/teacher_rank.dart';
+import 'package:e_medrese/services/prayer_alert_service.dart';
 import 'package:e_medrese/services/push_service.dart';
 import 'package:e_medrese/services/update_service.dart';
 import 'package:flutter/painting.dart';
@@ -569,7 +570,8 @@ class FakeConsentRepository implements ConsentRepository {
   final calls = <String>[];
 
   @override
-  Future<Result<bool, AppFailure>> hasTaskConsent() async => Ok(given);
+  Future<Result<int, AppFailure>> taskConsentVersion() async =>
+      Ok(given ? 2 : 0);
 
   @override
   Future<Result<void, AppFailure>> giveTaskConsent() async {
@@ -610,6 +612,12 @@ class FakePushService implements PushService {
   Stream<AppNotification> get opened => taps.stream;
 }
 
+/// Telefona hatırlatma kurmayan servis.
+class FakePrayerAlertService implements PrayerAlertService {
+  @override
+  Future<void> sync() async {}
+}
+
 /// 2.9'un telefondaki kurs kayıtları; anahtar `<kullanıcı>:<kurs>`.
 class FakeLegacySavedCourses implements LegacySavedCourses {
   final entries = <String, DateTime>{};
@@ -641,6 +649,8 @@ List<Override> pushOverrides({
   FakeTeacherRankRepository? rank,
   FakeJourneyRepository? journey,
 }) => [
+  // Telefondaki kayıtlara bakan test bunu prefsOverride ile değiştirir.
+  sharedPreferencesProvider.overrideWithValue(FakePrefs()),
   profileRepositoryProvider.overrideWithValue(
     profile ?? FakeProfileRepository(),
   ),
@@ -655,6 +665,7 @@ List<Override> pushOverrides({
     consent ?? FakeConsentRepository(),
   ),
   pushServiceProvider.overrideWithValue(push ?? FakePushService()),
+  prayerAlertServiceProvider.overrideWithValue(FakePrayerAlertService()),
   homeworkRepositoryProvider.overrideWithValue(
     homework ?? FakeHomeworkRepository(),
   ),
@@ -1445,7 +1456,7 @@ class FakeInsightRepository implements InsightRepository {
   final calls = <String>[];
 
   @override
-  Future<Result<bool, AppFailure>> hasConsent() async => Ok(given);
+  Future<Result<int, AppFailure>> consentState() async => Ok(given ? 2 : 0);
 
   @override
   Future<Result<void, AppFailure>> giveConsent() async {
@@ -1501,4 +1512,42 @@ class FakeJourneyRepository implements JourneyRepository {
   @override
   Future<Result<List<TaskEntry>, AppFailure>> entries(String userId) async =>
       Ok(List.of(entryList));
+}
+
+/// Bellekte duran telefon kaydı.
+class FakePrefs implements SharedPreferences {
+  final _values = <String, Object>{};
+
+  @override
+  Set<String> getKeys() => _values.keys.toSet();
+
+  @override
+  String? getString(String key) => _values[key] as String?;
+
+  @override
+  double? getDouble(String key) => _values[key] as double?;
+
+  @override
+  List<String>? getStringList(String key) => _values[key] as List<String>?;
+
+  @override
+  Future<bool> setString(String key, String value) async => _set(key, value);
+
+  @override
+  Future<bool> setDouble(String key, double value) async => _set(key, value);
+
+  @override
+  Future<bool> setStringList(String key, List<String> value) async =>
+      _set(key, value);
+
+  @override
+  Future<bool> remove(String key) async => _values.remove(key) != null;
+
+  bool _set(String key, Object value) {
+    _values[key] = value;
+    return true;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

@@ -52,52 +52,59 @@ class RewardRequestsPage extends ConsumerWidget {
       body: ResultListView<RewardClaim>(
         value: ref.watch(rewardClaimsProvider(medrese.id)),
         onRefresh: () => ref.refresh(rewardClaimsProvider(medrese.id).future),
+        separated: false,
         emptyIcon: Icons.redeem,
         emptyText: 'Henüz ödül isteyen öğrenci yok.',
         itemBuilder: (context, c) {
-          final when = switch ((c.deliveredAt, c.rejectedAt)) {
-            (final at?, _) => 'teslim: ${formatDateTime(at)}',
-            (_, final at?) =>
+          final (status, icon) = switch ((c.deliveredAt, c.rejectedAt)) {
+            (final at?, _) => (
+              'teslim: ${formatDateTime(at)}',
+              Icons.check_circle_outline,
+            ),
+            (_, final at?) => (
               'reddedildi: ${formatDateTime(at)}\nNeden: ${c.rejectReason}',
-            _ => 'istedi: ${formatDateTime(c.requestedAt)}',
+              Icons.block,
+            ),
+            _ => ('istedi: ${formatDateTime(c.requestedAt)}', Icons.redeem),
           };
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              ListTile(
-                leading: MemberPhoto(
-                  medreseId: medrese.id,
-                  userId: c.studentId,
-                  name: c.studentName,
-                ),
-                title: Text('${displayName(c.studentName)} · ${c.title}'),
-                subtitle: Text('${formatPoints(c.points)} puan · $when'),
-                trailing: Icon(switch (c) {
-                  RewardClaim(pending: true) => Icons.redeem,
-                  RewardClaim(deliveredAt: _?) => Icons.check_circle_outline,
-                  _ => Icons.block,
-                }),
-              ),
-              if (c.pending)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                  child: Wrap(
-                    spacing: 8,
-                    children: [
-                      OutlinedButton(
-                        onPressed: () => context.push(
-                          RejectRewardPage(medrese: medrese, claim: c),
-                        ),
-                        child: const Text('Reddet'),
-                      ),
-                      FilledButton(
-                        onPressed: () => _deliver(context, ref, c),
-                        child: const Text('Teslim edildi'),
-                      ),
-                    ],
+          return Card(
+            margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ListTile(
+                  leading: MemberPhoto(
+                    medreseId: medrese.id,
+                    userId: c.studentId,
+                    name: c.studentName,
                   ),
+                  title: Text('${displayName(c.studentName)}, ${c.title}'),
+                  subtitle: Text('${formatPoints(c.points)} puan\n$status'),
+                  trailing: Icon(icon),
                 ),
-            ],
+                if (c.pending)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
+                    child: Wrap(
+                      alignment: WrapAlignment.end,
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        OutlinedButton(
+                          onPressed: () => context.push(
+                            RejectRewardPage(medrese: medrese, claim: c),
+                          ),
+                          child: const Text('Reddet'),
+                        ),
+                        FilledButton(
+                          onPressed: () => _deliver(context, ref, c),
+                          child: const Text('Teslim edildi'),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
           );
         },
       ),

@@ -21,7 +21,7 @@ class TextSizePage extends ConsumerWidget {
           Text(
             index < 0 ? '' : _labels[index],
             textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.titleLarge,
+            style: Theme.of(context).textTheme.headlineSmall,
           ),
           Slider(
             value: (index < 0 ? 1 : index).toDouble(),
@@ -45,7 +45,7 @@ class TextSizePage extends ConsumerWidget {
           const SizedBox(height: 16),
           Text(
             'Telefonun yazı boyutu ayarı da hesaba katılır.',
-            style: Theme.of(context).textTheme.bodySmall,
+            style: Theme.of(context).textTheme.bodyMedium,
           ),
         ],
       ),

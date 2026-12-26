@@ -50,10 +50,16 @@ void main() {
   Future<void> pumpMedrese(WidgetTester tester, MemberRole role) async {
     medreses = FakeMedreseRepository()..memberList.addAll(_members);
     feed = FakeFeedRepository();
+    // Medrese sayfasının bütün satırları çizilsin.
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(800, 1800);
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(
       ProviderScope(
         key: UniqueKey(),
         overrides: [
+          ...pushOverrides(),
           sessionProvider.overrideWith((ref) => Stream.value(testSession)),
           medreseRepositoryProvider.overrideWithValue(medreses),
           feedRepositoryProvider.overrideWithValue(feed),

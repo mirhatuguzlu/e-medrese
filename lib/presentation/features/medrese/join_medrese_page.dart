@@ -51,8 +51,10 @@ class _JoinMedresePageState extends ConsumerState<JoinMedresePage> {
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
           children: [
+            Text('Medresene katıl', style: theme.textTheme.headlineSmall),
+            const SizedBox(height: 8),
             const Text('Hocandan aldığın 8 haneli davet kodunu yaz.'),
             const SizedBox(height: 24),
             TextFormField(

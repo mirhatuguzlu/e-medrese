@@ -163,65 +163,73 @@ class MedresePage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: Text(medrese.name), actions: actions),
-      body: ListView(
-        // Alttaki menünün arkasında kalmasın.
-        padding: const EdgeInsets.only(bottom: 110),
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (medrese.description.isNotEmpty) ...[
-                  Text(medrese.description, style: theme.textTheme.bodyLarge),
-                  const SizedBox(height: 6),
-                ],
-                Text(
-                  'Rolün: ${medrese.myRole.label}',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
+      body: RefreshIndicator(
+        onRefresh: () async {
+          ref
+            ..invalidate(chatsProvider(medrese.id))
+            ..invalidate(homeworksProvider(medrese.id));
+          await ref.read(homeworksProvider(medrese.id).future);
+        },
+        child: ListView(
+          // Alttaki menünün arkasında kalmasın.
+          padding: const EdgeInsets.only(bottom: 110),
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (medrese.description.isNotEmpty) ...[
+                    Text(medrese.description, style: theme.textTheme.bodyLarge),
+                    const SizedBox(height: 6),
+                  ],
+                  Text(
+                    'Rolün: ${medrese.myRole.label}',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          if (staff)
-            Panel(
-              title: 'Talebelerin',
-              children: [
-                NavRow(
-                  icon: Icons.psychology,
-                  color: Cini.zumrut,
-                  title: 'Talebelerim',
-                  subtitle: 'Kim nasıl gidiyor, cümle cümle',
-                  page: StudentsPage(medrese: medrese),
-                ),
-                NavRow(
-                  icon: Icons.task_alt,
-                  color: Cini.zumrut,
-                  title: 'Görev takibi',
-                  subtitle: 'Görevleri başlat, öğrenci geçmişleri',
-                  page: TaskTrackingPage(medrese: medrese),
-                ),
-                NavRow(
-                  icon: Icons.workspace_premium,
-                  color: Cini.zumrut,
-                  title: 'Rütben',
-                  subtitle: 'Talebelerin çalıştıkça yükselir',
-                  page: TeacherRankPage(medrese: medrese),
-                ),
-                NavRow(
-                  icon: Icons.vpn_key,
-                  color: Cini.zumrut,
-                  title: 'Davet kodu',
-                  subtitle: 'Öğrencilerin katılması için',
-                  page: InviteCodePage(medrese: medrese),
-                ),
-              ],
-            ),
-          if (staff) ...[work, talk] else ...[talk, work],
-          race,
-        ],
+            if (staff)
+              Panel(
+                title: 'Talebelerin',
+                children: [
+                  NavRow(
+                    icon: Icons.psychology,
+                    color: Cini.zumrut,
+                    title: 'Talebelerim',
+                    subtitle: 'Kim nasıl gidiyor, cümle cümle',
+                    page: StudentsPage(medrese: medrese),
+                  ),
+                  NavRow(
+                    icon: Icons.task_alt,
+                    color: Cini.zumrut,
+                    title: 'Görev takibi',
+                    subtitle: 'Görevleri başlat, öğrenci geçmişleri',
+                    page: TaskTrackingPage(medrese: medrese),
+                  ),
+                  NavRow(
+                    icon: Icons.workspace_premium,
+                    color: Cini.zumrut,
+                    title: 'Rütben',
+                    subtitle: 'Talebelerin çalıştıkça yükselir',
+                    page: TeacherRankPage(medrese: medrese),
+                  ),
+                  NavRow(
+                    icon: Icons.vpn_key,
+                    color: Cini.zumrut,
+                    title: 'Davet kodu',
+                    subtitle: 'Öğrencilerin katılması için',
+                    page: InviteCodePage(medrese: medrese),
+                  ),
+                ],
+              ),
+            if (staff) ...[work, talk] else ...[talk, work],
+            race,
+          ],
+        ),
       ),
     );
   }

@@ -63,13 +63,13 @@ class IcazetRequestsPage extends ConsumerWidget {
                 course,
                 switch (r.status) {
                   IcazetStatus.pending =>
-                    'bekliyor · ${formatDateTime(r.createdAt)}',
+                    'Bekliyor, ${formatDateTime(r.createdAt)}',
                   IcazetStatus.approved =>
-                    'onaylandı · ${displayName(r.decidedByName)}',
+                    'Onaylayan: ${displayName(r.decidedByName)}',
                   IcazetStatus.rejected =>
-                    'geri çevrildi · ${displayName(r.decidedByName)}',
+                    'Geri çeviren: ${displayName(r.decidedByName)}',
                 },
-              ].join(' · '),
+              ].join('\n'),
             ),
             trailing: Icon(switch (r.status) {
               IcazetStatus.pending => Icons.chevron_right,

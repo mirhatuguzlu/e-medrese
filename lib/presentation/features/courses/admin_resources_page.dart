@@ -130,7 +130,7 @@ class _AdminResourcesPageState extends ConsumerState<AdminResourcesPage> {
       );
     }
     return Scaffold(
-      appBar: AppBar(title: Text('Kaynaklar · ${lesson.title}')),
+      appBar: AppBar(title: Text('Kaynaklar: ${lesson.title}')),
       body: ListView(
         padding: const EdgeInsets.only(bottom: 32),
         children: [

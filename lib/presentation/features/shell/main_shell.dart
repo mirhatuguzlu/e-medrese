@@ -2,8 +2,11 @@ import 'dart:async';
 
 import 'package:e_medrese/core/theme/app_theme.dart';
 import 'package:e_medrese/data/repositories/auth_repository.dart';
+import 'package:e_medrese/data/repositories/chat_repository.dart';
+import 'package:e_medrese/data/repositories/homework_repository.dart';
 import 'package:e_medrese/data/repositories/insight_repository.dart';
 import 'package:e_medrese/data/repositories/notification_repository.dart';
+import 'package:e_medrese/data/repositories/reward_repository.dart';
 import 'package:e_medrese/presentation/features/courses/online_medrese_page.dart';
 import 'package:e_medrese/presentation/features/discover/discover_page.dart';
 import 'package:e_medrese/presentation/features/home/home_page.dart';
@@ -12,6 +15,7 @@ import 'package:e_medrese/presentation/features/profile/profile_page.dart';
 import 'package:e_medrese/presentation/features/tasks/tasks_tab_page.dart';
 import 'package:e_medrese/presentation/widgets/kandil.dart';
 import 'package:e_medrese/presentation/widgets/panel.dart';
+import 'package:e_medrese/services/prayer_alert_service.dart';
 import 'package:e_medrese/services/push_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -66,16 +70,29 @@ class _MainShellState extends ConsumerState<MainShell> {
     unawaited(push.register());
     // Giriş saatleri yalnız alışkanlık analizine rıza verildiyse yazılır
     // (kuralı sunucu uygular).
-    void logVisit() =>
-        unawaited(ref.read(insightRepositoryProvider).logVisit());
-    logVisit();
-    _lifecycle = AppLifecycleListener(onResume: logVisit);
+    // Medrese ve Bugün sekmeleri hep açık durur; rozet ve listeler ancak
+    // buradan tazelenir.
+    void refresh() => ref
+      ..invalidate(unreadCountProvider)
+      ..invalidate(notificationsProvider)
+      ..invalidate(chatsProvider)
+      ..invalidate(homeworksProvider)
+      ..invalidate(rewardClaimsProvider);
+    void onOpen() {
+      unawaited(ref.read(insightRepositoryProvider).logVisit());
+      // Vakit hatırlatmaları yalnız 7 gün ileriye kurulur.
+      unawaited(ref.read(prayerAlertServiceProvider).sync());
+    }
+
+    onOpen();
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        onOpen();
+        refresh();
+      },
+    );
     _subscriptions = [
-      push.received.listen((_) {
-        ref
-          ..invalidate(unreadCountProvider)
-          ..invalidate(notificationsProvider);
-      }),
+      push.received.listen((_) => refresh()),
       // Telefondaki bildirime dokununca doğrudan ilgili sayfa açılır.
       push.opened.listen((n) {
         if (mounted) unawaited(openNotification(context, ref, n));

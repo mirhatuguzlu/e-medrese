@@ -2,11 +2,15 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:e_medrese/core/core.dart';
+import 'package:e_medrese/core/theme/app_theme.dart';
 import 'package:e_medrese/data/repositories/task_repository.dart';
 import 'package:e_medrese/domain/entities/medrese.dart';
+import 'package:e_medrese/domain/entities/prayer.dart';
 import 'package:e_medrese/domain/entities/task.dart';
 import 'package:e_medrese/presentation/features/tasks/star_view.dart';
 import 'package:e_medrese/presentation/features/tasks/student_tasks_section.dart';
+import 'package:e_medrese/presentation/widgets/panel.dart';
+import 'package:e_medrese/presentation/widgets/sky_scene.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -42,6 +46,8 @@ class _ChestPageState extends ConsumerState<ChestPage> {
   /// Sandığın açılış animasyonu bitti; puanlar gösterilir.
   bool _revealed = false;
 
+  bool get _still => MediaQuery.disableAnimationsOf(context);
+
   Future<void> _tap() async {
     if (_opening || _score != null) return;
     unawaited(HapticFeedback.mediumImpact());
@@ -72,16 +78,26 @@ class _ChestPageState extends ConsumerState<ChestPage> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    // Yıldız her temada gece göğünde parlar.
+    final theme = appTheme(Brightness.dark);
+    final sky = SkyScene.colors(Vakit.yatsi).first;
     final score = _score;
-    return Scaffold(
-      appBar: AppBar(title: const Text('Haftalık puan')),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: score != null && _revealed
-              ? _opened(theme, score)
-              : _closed(theme),
+    return Theme(
+      data: theme,
+      child: Scaffold(
+        backgroundColor: sky,
+        appBar: AppBar(
+          title: const Text('Haftalık puan'),
+          backgroundColor: sky,
+          systemOverlayStyle: SystemUiOverlayStyle.light,
+        ),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: score != null && _revealed
+                ? _opened(theme, score)
+                : _closed(theme),
+          ),
         ),
       ),
     );
@@ -92,12 +108,16 @@ class _ChestPageState extends ConsumerState<ChestPage> {
     children: [
       Text(periodLabel(widget.periodStart), style: theme.textTheme.titleMedium),
       const SizedBox(height: 64),
-      GestureDetector(
-        onTap: _tap,
-        child: StarView(
-          taps: _taps,
-          open: _score != null,
-          onOpened: () => setState(() => _revealed = true),
+      Semantics(
+        button: true,
+        label: 'Haftalık yıldızın',
+        child: GestureDetector(
+          onTap: _tap,
+          child: StarView(
+            taps: _taps,
+            open: _score != null,
+            onOpened: () => setState(() => _revealed = true),
+          ),
         ),
       ),
       const SizedBox(height: 48),
@@ -108,7 +128,8 @@ class _ChestPageState extends ConsumerState<ChestPage> {
       else
         Text(
           'Açmak için ${_tapsToOpen - _taps} kez dokun',
-          style: theme.textTheme.titleMedium,
+          textAlign: TextAlign.center,
+          style: theme.textTheme.titleLarge,
         ),
     ],
   );
@@ -118,15 +139,18 @@ class _ChestPageState extends ConsumerState<ChestPage> {
       AsyncData(value: Ok(:final value)) => value,
       _ => const <TaskDefinition>[],
     };
-    final tally = _ScoreTally.duration(tasks.length);
+    final tally = _still ? Duration.zero : _ScoreTally.duration(tasks.length);
     return ListView(
       shrinkWrap: true,
       children: [
         Icon(
-          Icons.auto_awesome,
+          Icons.star_rounded,
           size: 96,
           color: theme.colorScheme.tertiary,
-        ).animate().scale(duration: 400.ms, curve: Curves.elasticOut),
+        ).animate().scale(
+          duration: _still ? Duration.zero : 400.ms,
+          curve: Curves.elasticOut,
+        ),
         const SizedBox(height: 24),
         _ScoreTally(tasks: tasks, score: score),
         const SizedBox(height: 8),
@@ -204,7 +228,17 @@ class _ScoreTallyState extends State<_ScoreTally>
         unawaited(HapticFeedback.lightImpact());
       }
     });
-    unawaited(_c.forward());
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_c.value > 0) return;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _c.value = 1;
+    } else {
+      _c.forward();
+    }
   }
 
   @override
@@ -260,14 +294,23 @@ class _ScoreTallyState extends State<_ScoreTally>
                       offset: Offset(40 * (1 - appear), 0),
                       child: Row(
                         children: [
-                          Icon(taskIcon(t.id)),
+                          ArchIcon(
+                            icon: taskIcon(t.id),
+                            color: taskColor(t.id),
+                            size: 38,
+                          ),
                           const SizedBox(width: 16),
                           Expanded(
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(t.title),
+                                Text(
+                                  t.title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.titleSmall,
+                                ),
                                 if (!t.selfMarked)
                                   Text(
                                     t.kind == TaskKind.course

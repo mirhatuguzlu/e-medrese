@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 /// zemin ve simge.
 class CourseCover extends StatelessWidget {
   /// [url] kapağı.
-  const CourseCover({required this.url, this.radius = 16, super.key});
+  const CourseCover({required this.url, this.radius = 12, super.key});
 
   /// Görsel adresi (boş olabilir).
   final String url;
@@ -42,44 +42,4 @@ class CourseCover extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Kapağın üstüne yazılan küçük etiket (kategori, süre).
-class CoverBadge extends StatelessWidget {
-  /// [label] etiketi; [icon] varsa önünde.
-  const CoverBadge({required this.label, this.icon, super.key});
-
-  /// Yazı.
-  final String label;
-
-  /// Simge.
-  final IconData? icon;
-
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: Colors.black.withValues(alpha: 0.65),
-      borderRadius: BorderRadius.circular(8),
-    ),
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (icon != null) ...[
-            Icon(icon, size: 14, color: Colors.white),
-            const SizedBox(width: 4),
-          ],
-          Text(
-            label,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-      ),
-    ),
-  );
 }

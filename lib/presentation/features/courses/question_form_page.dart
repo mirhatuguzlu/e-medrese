@@ -148,7 +148,7 @@ class _QuestionFormPageState extends ConsumerState<QuestionFormPage> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Şıklar · doğru olanı işaretle',
+              'Şıklar (doğru olanı işaretle)',
               style: Theme.of(context).textTheme.titleSmall,
             ),
             RadioGroup<int>(

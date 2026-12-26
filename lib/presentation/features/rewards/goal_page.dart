@@ -1,4 +1,5 @@
 import 'package:e_medrese/core/core.dart';
+import 'package:e_medrese/core/theme/app_theme.dart';
 import 'package:e_medrese/data/repositories/auth_repository.dart';
 import 'package:e_medrese/data/repositories/reward_repository.dart';
 import 'package:e_medrese/data/repositories/task_repository.dart';
@@ -6,6 +7,7 @@ import 'package:e_medrese/domain/entities/medrese.dart';
 import 'package:e_medrese/domain/entities/reward.dart';
 import 'package:e_medrese/domain/entities/task.dart';
 import 'package:e_medrese/presentation/widgets/loading_button.dart';
+import 'package:e_medrese/presentation/widgets/panel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -156,8 +158,16 @@ class _GoalPageState extends ConsumerState<GoalPage> {
       body: ListView(
         padding: const EdgeInsets.all(24),
         children: [
-          Text(r.title, style: theme.textTheme.titleLarge),
-          Text('${formatPoints(r.points)} birikmiş puan'),
+          const Align(
+            alignment: Alignment.centerLeft,
+            child: ArchIcon(icon: Icons.flag, color: Cini.mercan, size: 64),
+          ),
+          const SizedBox(height: 16),
+          Text(r.title, style: theme.textTheme.headlineSmall),
+          Text(
+            '${formatPoints(r.points)} birikmiş puan',
+            style: theme.textTheme.bodyLarge,
+          ),
           if (r.description.isNotEmpty) ...[
             const SizedBox(height: 8),
             Text(r.description),
@@ -177,7 +187,7 @@ class _GoalPageState extends ConsumerState<GoalPage> {
             Text(
               'En erken ${formatDay(first)}: bütün görevleri tam yapsan '
               'bile daha önce ulaşamazsın. Uyum puanı hesaba katılmadı.',
-              style: theme.textTheme.bodySmall,
+              style: theme.textTheme.bodyMedium,
             ),
           ],
           if (deadline != null) ...[
@@ -185,7 +195,7 @@ class _GoalPageState extends ConsumerState<GoalPage> {
             Text(
               '${weeksUntil(_periodStart, deadline)} hafta. '
               'Puanlar hafta bitince eklendiği için yarım hafta sayılmaz.',
-              style: theme.textTheme.bodySmall,
+              style: theme.textTheme.bodyMedium,
             ),
           ],
           const SizedBox(height: 24),

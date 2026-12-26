@@ -57,7 +57,7 @@ class _LessonNotePageState extends ConsumerState<LessonNotePage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text('Not · ${formatClock(widget.seconds)}')),
+    appBar: AppBar(title: Text('${formatClock(widget.seconds)} için not')),
     body: Form(
       key: _formKey,
       child: ListView(

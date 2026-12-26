@@ -72,35 +72,43 @@ class AnnouncementsPage extends ConsumerWidget {
           return Card(
             margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 8, 8),
+              padding: const EdgeInsets.fromLTRB(20, 20, 8, 12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: Text(a.title, style: theme.textTheme.titleMedium),
+                    padding: const EdgeInsets.only(right: 12),
+                    child: Text(a.title, style: theme.textTheme.titleLarge),
                   ),
                   if (a.body.isNotEmpty) ...[
                     const SizedBox(height: 8),
                     Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: Text(a.body),
+                      padding: const EdgeInsets.only(right: 12),
+                      child: Text(a.body, style: theme.textTheme.bodyLarge),
                     ),
                   ],
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 16),
                   Row(
                     children: [
                       MemberPhoto(
                         medreseId: medrese.id,
                         userId: a.authorId,
                         name: a.authorName,
-                        radius: 12,
+                        radius: 18,
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 12),
                       Expanded(
-                        child: Text(
-                          '$author · $date',
-                          style: theme.textTheme.bodySmall,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(author, style: theme.textTheme.titleSmall),
+                            Text(
+                              date,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                       if (isAuthor)

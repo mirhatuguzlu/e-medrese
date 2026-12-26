@@ -57,8 +57,11 @@ void main() {
     // Google'daki ad değil, profilde değiştirilen ad.
     expect(find.text('Ali Veli'), findsWidgets);
     expect(find.text('Google Adı'), findsNothing);
-    expect(find.text('ali@example.com · Google ile giriş'), findsOneWidget);
-    expect(find.text('Süleymaniye (Kurucu)'), findsOneWidget);
+    expect(find.text('ali@example.com'), findsOneWidget);
+    expect(find.text('Süleymaniye'), findsOneWidget);
+    expect(find.text('Kurucu'), findsOneWidget);
+    // Yolculuk yalnız öğrenciler için.
+    expect(find.text('Yolculuğum'), findsNothing);
     expect(find.text('28.10.2026'), findsOneWidget);
     // Hukuki sayfalar Ayarlar'a taşındı.
     expect(find.text('Aydınlatma metni'), findsNothing);
@@ -102,6 +105,8 @@ void main() {
     await tester.tap(find.byTooltip('Ayarlar'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('Hesabı sil'), 200);
+    await tester.ensureVisible(find.text('Hesabı sil'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Hesabı sil'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Hesabımı kalıcı olarak sil'));

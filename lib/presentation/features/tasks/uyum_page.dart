@@ -80,13 +80,19 @@ class _UyumPageState extends ConsumerState<UyumPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text('${displayName(widget.studentName)} · uyum')),
+      appBar: AppBar(title: const Text('Uyum')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
         children: [
           Text(
+            displayName(widget.studentName),
+            style: theme.textTheme.headlineSmall,
+          ),
+          const SizedBox(height: 6),
+          Text(
             'Bu dönem: ${periodLabel(widget.periodStart)}\n'
-            'Öğrenci puanı ve notunu dönem bitince sandıkta görür.',
+            'Puanını ve notunu dönem bitince görür.',
+            style: theme.textTheme.bodyLarge,
           ),
           const SizedBox(height: 24),
           Text(
@@ -107,10 +113,7 @@ class _UyumPageState extends ConsumerState<UyumPage> {
             maxLength: 1000,
             minLines: 3,
             maxLines: 8,
-            decoration: const InputDecoration(
-              labelText: 'Öğrenciye not',
-              border: OutlineInputBorder(),
-            ),
+            decoration: const InputDecoration(labelText: 'Öğrenciye not'),
           ),
           const SizedBox(height: 16),
           LoadingButton(label: 'Kaydet', loading: _loading, onPressed: _save),

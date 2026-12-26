@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:e_medrese/core/core.dart';
+import 'package:e_medrese/core/theme/app_theme.dart';
 import 'package:e_medrese/data/repositories/course_repository.dart';
 import 'package:e_medrese/domain/entities/course.dart';
 import 'package:e_medrese/domain/entities/medrese.dart';
@@ -494,53 +495,45 @@ class _LessonPageState extends ConsumerState<LessonPage>
                   [
                     'Ders $number / ${course.lessons.length}',
                     if (lesson.section.isNotEmpty) lesson.section,
-                  ].join(' · '),
+                  ].join(', '),
                   style: theme.textTheme.labelLarge?.copyWith(
                     color: theme.colorScheme.primary,
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
-                  lesson.title,
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
+                Text(lesson.title, style: theme.textTheme.headlineSmall),
                 const SizedBox(height: 12),
                 ListenableBuilder(
                   listenable: _playback,
                   builder: (context, _) => _StatusBanner(playback: _playback),
                 ),
                 const SizedBox(height: 12),
-                Row(
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 12,
                   children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: _addNote,
-                        icon: const Icon(Icons.edit_note),
-                        label: ListenableBuilder(
-                          listenable: _playback,
-                          builder: (context, _) => Text(
-                            'Not al · '
-                            '${formatClock(_playback.position.floor())}',
-                          ),
+                    OutlinedButton.icon(
+                      onPressed: _addNote,
+                      icon: const Icon(Icons.edit_note),
+                      label: ListenableBuilder(
+                        listenable: _playback,
+                        builder: (context, _) => Text(
+                          'Not al '
+                          '(${formatClock(_playback.position.floor())})',
                         ),
                       ),
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: _openNotes,
-                        icon: const Icon(Icons.sticky_note_2_outlined),
-                        label: Text(switch (ref.watch(
-                          lessonNotesProvider(lesson.id),
-                        )) {
-                          AsyncData(value: Ok(:final value))
-                              when value.isNotEmpty =>
-                            'Notlarım (${value.length})',
-                          _ => 'Notlarım',
-                        }),
-                      ),
+                    OutlinedButton.icon(
+                      onPressed: _openNotes,
+                      icon: const Icon(Icons.sticky_note_2_outlined),
+                      label: Text(switch (ref.watch(
+                        lessonNotesProvider(lesson.id),
+                      )) {
+                        AsyncData(value: Ok(:final value))
+                            when value.isNotEmpty =>
+                          'Notlarım (${value.length})',
+                        _ => 'Notlarım',
+                      }),
                     ),
                   ],
                 ),
@@ -560,12 +553,12 @@ class _LessonPageState extends ConsumerState<LessonPage>
                     padding: const EdgeInsets.only(top: 12),
                     child: OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
-                        minimumSize: const Size.fromHeight(44),
+                        minimumSize: const Size.fromHeight(50),
                       ),
                       onPressed: () => _openDiscussion(m),
                       icon: const Icon(Icons.forum_outlined),
                       label: Text(
-                        'Ders tartışması · ${m.name}',
+                        'Ders tartışması: ${m.name}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -577,12 +570,7 @@ class _LessonPageState extends ConsumerState<LessonPage>
                 ],
                 if (lesson.resources.isNotEmpty) ...[
                   const SizedBox(height: 16),
-                  Text(
-                    'Ders kaynakları',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
+                  Text('Ders kaynakları', style: theme.textTheme.titleMedium),
                   for (final r in lesson.resources)
                     ListTile(
                       contentPadding: EdgeInsets.zero,
@@ -649,7 +637,7 @@ class _StatusBanner extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: color,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.field),
       ),
       child: Padding(
         padding: const EdgeInsets.all(12),
@@ -943,60 +931,64 @@ class _ControlsState extends State<_Controls> {
   Widget _ended(_Playback p) => ColoredBox(
     color: Colors.black87,
     child: Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.verified, color: Colors.white, size: 40),
-          const SizedBox(height: 8),
-          const Text(
-            'Ders tamamlandı',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.white,
-                  side: const BorderSide(color: Colors.white54),
-                ),
-                onPressed: widget.onPlayPause,
-                icon: const Icon(Icons.replay),
-                label: const Text('Tekrar izle'),
+      // Dar ekranda ya da büyük yazıda düğmeler taşmasın.
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.verified, color: Colors.white, size: 40),
+            const SizedBox(height: 8),
+            const Text(
+              'Ders tamamlandı',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
               ),
-              if (widget.onQuestions case final onQuestions?) ...[
-                const SizedBox(width: 12),
-                FilledButton.icon(
-                  onPressed: onQuestions,
-                  icon: const Icon(Icons.quiz_outlined),
-                  label: const Text('Soruları çöz'),
-                ),
-              ] else if (widget.hasNext) ...[
-                const SizedBox(width: 12),
-                FilledButton.icon(
-                  onPressed: widget.onNext,
-                  icon: const Icon(Icons.skip_next_rounded),
-                  label: Text(
-                    _countdown == null
-                        ? 'Sonraki ders'
-                        : 'Sonraki ders ($_countdown)',
-                  ),
-                ),
-              ],
-            ],
-          ),
-          if (_countdown != null)
-            TextButton(
-              style: TextButton.styleFrom(foregroundColor: Colors.white70),
-              onPressed: _cancelCountdown,
-              child: const Text('Burada kal'),
             ),
-        ],
+            const SizedBox(height: 16),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Colors.white,
+                    side: const BorderSide(color: Colors.white54),
+                  ),
+                  onPressed: widget.onPlayPause,
+                  icon: const Icon(Icons.replay),
+                  label: const Text('Tekrar izle'),
+                ),
+                if (widget.onQuestions case final onQuestions?) ...[
+                  const SizedBox(width: 12),
+                  FilledButton.icon(
+                    onPressed: onQuestions,
+                    icon: const Icon(Icons.quiz_outlined),
+                    label: const Text('Soruları çöz'),
+                  ),
+                ] else if (widget.hasNext) ...[
+                  const SizedBox(width: 12),
+                  FilledButton.icon(
+                    onPressed: widget.onNext,
+                    icon: const Icon(Icons.skip_next_rounded),
+                    label: Text(
+                      _countdown == null
+                          ? 'Sonraki ders'
+                          : 'Sonraki ders ($_countdown)',
+                    ),
+                  ),
+                ],
+              ],
+            ),
+            if (_countdown != null)
+              TextButton(
+                style: TextButton.styleFrom(foregroundColor: Colors.white70),
+                onPressed: _cancelCountdown,
+                child: const Text('Burada kal'),
+              ),
+          ],
+        ),
       ),
     ),
   );
@@ -1081,12 +1073,12 @@ class _QuizButton extends ConsumerWidget {
       _ => const <bool>[],
     };
     final label = !completed
-        ? 'Tekrar soruları ($total) · dersi bitirince açılır'
+        ? 'Tekrar soruları ($total), dersi bitirince açılır'
         : results.length == total
-        ? 'Tekrar soruları · ${results.where((c) => c).length}/$total doğru'
+        ? 'Tekrar soruları: ${results.where((c) => c).length}/$total doğru'
         : 'Tekrar sorularını çöz ($total)';
     return FilledButton.tonalIcon(
-      style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+      style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50)),
       onPressed: completed ? onPressed : null,
       icon: Icon(completed ? Icons.quiz_outlined : Icons.lock_outline),
       label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),

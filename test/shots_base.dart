@@ -8,7 +8,6 @@ import 'package:e_medrese/presentation/features/shell/main_shell.dart';
 import 'package:e_medrese/presentation/widgets/kandil.dart';
 import 'package:e_medrese/presentation/widgets/sky_scene.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes.dart';

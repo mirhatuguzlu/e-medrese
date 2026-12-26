@@ -1,4 +1,5 @@
 import 'package:e_medrese/core/core.dart';
+import 'package:e_medrese/core/theme/app_theme.dart';
 import 'package:e_medrese/data/repositories/auth_repository.dart';
 import 'package:e_medrese/data/repositories/reward_repository.dart';
 import 'package:e_medrese/data/repositories/task_repository.dart';
@@ -7,6 +8,7 @@ import 'package:e_medrese/domain/entities/reward.dart';
 import 'package:e_medrese/presentation/features/rewards/goal_page.dart';
 import 'package:e_medrese/presentation/features/rewards/new_reward_page.dart';
 import 'package:e_medrese/presentation/widgets/confirm_dialog.dart';
+import 'package:e_medrese/presentation/widgets/panel.dart';
 import 'package:e_medrese/presentation/widgets/result_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -96,18 +98,31 @@ class RewardsPage extends ConsumerWidget {
       body: ResultListView<Reward>(
         value: ref.watch(rewardsProvider(medrese.id)),
         onRefresh: () => ref.refresh(rewardsProvider(medrese.id).future),
+        separated: false,
         emptyIcon: Icons.card_giftcard,
         emptyText: staff
             ? 'Henüz ödül yok.\nÖğrencilerin hedef seçmesi için ödül ekle.'
             : 'Hocan henüz ödül koymadı.',
         header: total == null
             ? null
-            : (_) => ListTile(
-                leading: const Icon(Icons.stars_outlined),
-                title: Text('Birikmiş puanın: ${formatPoints(total)}'),
-                subtitle: const Text(
-                  'Biten haftaların puanları toplanır; istediğin ödüllerin '
-                  'puanı düşülür.',
+            : (_) => Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Birikmiş puanın: ${formatPoints(total)}',
+                      style: theme.textTheme.headlineSmall,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Biten haftaların puanları toplanır; istediğin '
+                      'ödüllerin puanı düşülür.',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
                 ),
               ),
         itemBuilder: (context, r) {
@@ -117,46 +132,67 @@ class RewardsPage extends ConsumerWidget {
           final last = mine.firstOrNull;
           final pending = last?.pending ?? false;
           final left = total == null || pending ? null : r.points - total;
-          return ListTile(
-            leading: Icon(
-              isGoal ? Icons.flag : Icons.card_giftcard,
-              color: isGoal ? theme.colorScheme.primary : null,
-            ),
-            title: Text(r.title),
-            subtitle: Text(
-              [
-                '${formatPoints(r.points)} puan',
-                if (pending) 'İstedin; hocan teslim edecek.',
-                if (last?.rejectedAt != null)
-                  'Hocan isteğini reddetti: ${last!.rejectReason}',
-                if (left != null)
-                  left <= 0 ? 'Ulaştın!' : '${formatPoints(left)} puan kaldı',
-                if (isGoal) 'Hedefin: ${formatShortDate(goal!.deadline)}',
-                if (r.description.isNotEmpty) r.description,
-              ].join('\n'),
-            ),
-            isThreeLine: true,
-            trailing: staff
-                ? IconButton(
-                    tooltip: 'Sil',
-                    icon: const Icon(Icons.delete_outline),
-                    onPressed: () => _delete(context, ref, r),
-                  )
-                : left != null && left <= 0
-                ? FilledButton(
-                    onPressed: () => _request(context, ref, r),
-                    child: const Text('Ödülü iste'),
-                  )
-                : const Icon(Icons.chevron_right),
-            onTap: staff
-                ? null
-                : () => context.push(
-                    GoalPage(
-                      medrese: medrese,
-                      reward: r,
-                      current: isGoal ? goal : null,
-                    ),
+          return Card(
+            margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ListTile(
+                  leading: ArchIcon(
+                    icon: isGoal ? Icons.flag : Icons.card_giftcard,
+                    color: isGoal ? Cini.zumrut : Cini.mercan,
                   ),
+                  title: Text(r.title),
+                  subtitle: Text(
+                    [
+                      '${formatPoints(r.points)} puan',
+                      if (pending) 'İstedin; hocan teslim edecek.',
+                      if (last?.rejectedAt != null)
+                        'Hocan isteğini reddetti: ${last!.rejectReason}',
+                      if (left != null && left <= 0) 'Bu ödüle ulaştın.',
+                      if (left != null && left > 0)
+                        '${formatPoints(left)} puan kaldı',
+                      if (isGoal)
+                        'Hedefin, bitiş ${formatShortDate(goal!.deadline)}',
+                      if (r.description.isNotEmpty) r.description,
+                    ].join('\n'),
+                  ),
+                  trailing: staff
+                      ? IconButton(
+                          tooltip: 'Sil',
+                          icon: const Icon(Icons.delete_outline),
+                          onPressed: () => _delete(context, ref, r),
+                        )
+                      : const Icon(Icons.chevron_right),
+                  onTap: staff
+                      ? null
+                      : () => context.push(
+                          GoalPage(
+                            medrese: medrese,
+                            reward: r,
+                            current: isGoal ? goal : null,
+                          ),
+                        ),
+                ),
+                if (left != null && total != null)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                    child: left <= 0
+                        ? FilledButton(
+                            onPressed: () => _request(context, ref, r),
+                            child: const Text('Ödülü iste'),
+                          )
+                        : LinearProgressIndicator(
+                            value: (total / r.points).clamp(0, 1).toDouble(),
+                            minHeight: 8,
+                            borderRadius: BorderRadius.circular(4),
+                            backgroundColor:
+                                theme.colorScheme.surfaceContainerHighest,
+                          ),
+                  ),
+              ],
+            ),
           );
         },
       ),

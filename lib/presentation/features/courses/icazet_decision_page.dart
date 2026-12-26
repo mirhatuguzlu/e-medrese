@@ -82,15 +82,13 @@ class _IcazetDecisionPageState extends ConsumerState<IcazetDecisionPage> {
           const SizedBox(height: 12),
           Text(
             displayName(r.studentName),
-            style: theme.textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
+            style: theme.textTheme.headlineSmall,
           ),
           const SizedBox(height: 4),
           Text(widget.courseTitle, style: theme.textTheme.titleMedium),
           const SizedBox(height: 4),
           Text(
-            'Kursun bütün derslerini bitirdi · ${formatDateTime(r.createdAt)}',
+            'Kursun bütün derslerini bitirdi, ${formatDateTime(r.createdAt)}',
             style: theme.textTheme.bodySmall,
           ),
           const SizedBox(height: 16),

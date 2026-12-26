@@ -1,17 +1,22 @@
 import 'package:e_medrese/core/core.dart';
+import 'package:e_medrese/core/theme/app_theme.dart';
 import 'package:e_medrese/data/repositories/auth_repository.dart';
 import 'package:e_medrese/data/repositories/medrese_repository.dart';
 import 'package:e_medrese/data/repositories/profile_repository.dart';
+import 'package:e_medrese/domain/entities/medrese.dart';
+import 'package:e_medrese/presentation/features/journey/journey_page.dart';
 import 'package:e_medrese/presentation/features/profile/edit_name_page.dart';
 import 'package:e_medrese/presentation/features/profile/profile_photo_page.dart';
 import 'package:e_medrese/presentation/features/settings/settings_page.dart';
+import 'package:e_medrese/presentation/widgets/notification_bell.dart';
+import 'package:e_medrese/presentation/widgets/panel.dart';
 import 'package:e_medrese/presentation/widgets/user_avatar.dart';
 import 'package:e_medrese/services/push_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
-/// Profil sayfası: kişisel bilgiler. Ayarlar sağ üstteki düğmeyle açılır.
+/// Profil sekmesi: kişisel bilgiler. Ayarlar sağ üstteki düğmeyle açılır.
 class ProfilePage extends ConsumerWidget {
   /// Profil sayfası.
   const ProfilePage({super.key});
@@ -24,7 +29,7 @@ class ProfilePage extends ConsumerWidget {
     final profile = ref.watch(myProfileProvider).valueOrNull;
     final medreses = switch (ref.watch(myMedresesProvider)) {
       AsyncData(value: Ok(:final value)) => value,
-      _ => null,
+      _ => const <Medrese>[],
     };
 
     return Scaffold(
@@ -36,92 +41,112 @@ class ProfilePage extends ConsumerWidget {
             icon: const Icon(Icons.settings_outlined),
             onPressed: () => context.push(const SettingsPage()),
           ),
+          const NotificationBell(),
         ],
       ),
       body: ListView(
-        // Alttaki havada duran menünün altında kalmasın.
-        padding: EdgeInsets.only(
-          top: 32,
-          bottom: 32 + MediaQuery.paddingOf(context).bottom,
-        ),
+        // Alttaki menünün arkasında kalmasın.
+        padding: const EdgeInsets.only(top: 12, bottom: 110),
         children: [
           Center(
-            child: GestureDetector(
-              onTap: () => context.push(const ProfilePhotoPage()),
-              child: const UserAvatar(radius: 48),
+            child: Semantics(
+              button: true,
+              label: 'Profil fotoğrafını değiştir',
+              excludeSemantics: true,
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                onTap: () => context.push(const ProfilePhotoPage()),
+                child: const UserAvatar(radius: 56),
+              ),
             ),
           ),
           const SizedBox(height: 16),
-          Text(
-            name.isNotEmpty ? name : email,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.titleLarge,
-          ),
-          if (name.isNotEmpty)
-            Text(
-              email,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Text(
+              name.isNotEmpty ? name : email,
               textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium,
+              style: theme.textTheme.headlineMedium,
             ),
+          ),
           const SizedBox(height: 24),
-          Card(
-            margin: const EdgeInsets.symmetric(horizontal: 16),
-            child: Column(
+          if (medreses.isNotEmpty)
+            Panel(
+              title: 'Medreselerin',
               children: [
-                ListTile(
-                  leading: const Icon(Icons.badge_outlined),
-                  title: const Text('Ad soyad'),
-                  subtitle: Text(displayName(name)),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => context.push(const EditNamePage()),
-                ),
-                ListTile(
-                  leading: const Icon(Icons.photo_camera_outlined),
-                  title: const Text('Profil fotoğrafı'),
-                  subtitle: Text(
-                    profile?.photoPath == null ? 'Eklenmedi' : 'Eklendi',
-                  ),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => context.push(const ProfilePhotoPage()),
-                ),
-                ListTile(
-                  leading: const Icon(Icons.mail_outline),
-                  title: const Text('E-posta'),
-                  subtitle: Text('$email · Google ile giriş'),
-                ),
-                if (medreses != null && medreses.isNotEmpty)
+                for (final m in medreses)
                   ListTile(
-                    leading: const Icon(Icons.mosque_outlined),
-                    title: const Text('Medreselerim'),
-                    subtitle: Text(
-                      medreses
-                          .map((m) => '${m.name} (${m.myRole.label})')
-                          .join(', '),
+                    leading: const ArchIcon(
+                      icon: Icons.mosque,
+                      color: Cini.zumrut,
                     ),
-                  ),
-                if (profile != null)
-                  ListTile(
-                    leading: const Icon(Icons.event_outlined),
-                    title: const Text('Üyelik tarihi'),
-                    subtitle: Text(
-                      DateFormat('dd.MM.yyyy').format(profile.createdAt),
-                    ),
+                    title: Text(m.name),
+                    subtitle: Text(m.myRole.label),
                   ),
               ],
             ),
+          Panel(
+            title: 'Senin sayfan',
+            children: [
+              if (medreses.any((m) => m.myRole == MemberRole.student))
+                const NavRow(
+                  icon: Icons.local_fire_department,
+                  color: Cini.mercan,
+                  title: 'Yolculuğum',
+                  subtitle: 'Serin ve rozetlerin',
+                  page: JourneyPage(),
+                ),
+              NavRow(
+                icon: Icons.badge,
+                color: Cini.lacivert,
+                title: 'Ad soyad',
+                subtitle: displayName(name),
+                page: const EditNamePage(),
+              ),
+              NavRow(
+                icon: Icons.photo_camera,
+                color: Cini.firuze,
+                title: 'Profil fotoğrafı',
+                subtitle: profile?.photoPath == null ? 'Eklenmedi' : 'Eklendi',
+                page: const ProfilePhotoPage(),
+              ),
+            ],
           ),
-          const SizedBox(height: 16),
-          ListTile(
-            leading: Icon(Icons.logout, color: theme.colorScheme.error),
-            title: Text(
-              'Çıkış yap',
-              style: TextStyle(color: theme.colorScheme.error),
-            ),
-            onTap: () async {
-              // Çıkıştan önce: token silmek için oturum gerekiyor.
-              await ref.read(pushServiceProvider).unregister();
-              await ref.read(authRepositoryProvider).signOut();
-            },
+          Panel(
+            title: 'Hesabın',
+            children: [
+              ListTile(
+                leading: const ArchIcon(icon: Icons.mail, color: Cini.zeytin),
+                title: const Text('Google hesabın'),
+                subtitle: Text(email),
+              ),
+              if (profile != null)
+                ListTile(
+                  leading: const ArchIcon(
+                    icon: Icons.event,
+                    color: Cini.erguvan,
+                  ),
+                  title: const Text('Üyelik tarihi'),
+                  subtitle: Text(
+                    DateFormat('dd.MM.yyyy').format(profile.createdAt),
+                  ),
+                ),
+              ListTile(
+                leading: ArchIcon(
+                  icon: Icons.logout,
+                  color: theme.colorScheme.outline,
+                ),
+                title: Text(
+                  'Çıkış yap',
+                  style: TextStyle(color: theme.colorScheme.error),
+                ),
+                onTap: () async {
+                  // Çıkıştan önce: token silmek için oturum gerekiyor.
+                  await ref.read(pushServiceProvider).unregister();
+                  await ref.read(authRepositoryProvider).signOut();
+                },
+              ),
+            ],
           ),
         ],
       ),

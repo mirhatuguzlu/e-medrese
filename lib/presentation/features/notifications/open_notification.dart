@@ -5,6 +5,7 @@ import 'package:e_medrese/data/repositories/feed_repository.dart';
 import 'package:e_medrese/data/repositories/hatim_repository.dart';
 import 'package:e_medrese/data/repositories/homework_repository.dart';
 import 'package:e_medrese/data/repositories/medrese_repository.dart';
+import 'package:e_medrese/data/repositories/reward_repository.dart';
 import 'package:e_medrese/data/repositories/task_repository.dart';
 import 'package:e_medrese/domain/entities/app_notification.dart';
 import 'package:e_medrese/domain/entities/task.dart';
@@ -39,7 +40,7 @@ Future<void> openNotification(
           'task_finished' ||
           'reminder') {
     // Öğrencinin görev kartları ana ekranda.
-    Navigator.of(context).popUntil((route) => route.isFirst);
+    if (!await _backToFirst(Navigator.of(context)) || !context.mounted) return;
     ref.read(mainTabProvider.notifier).state = MainTab.tasks;
     ref
       ..invalidate(taskProgramProvider)
@@ -77,6 +78,7 @@ Future<void> openNotification(
       ref.invalidate(chatsProvider);
       await context.push(ChatsPage(medrese: medrese));
     case 'reward' || 'reward_rejected':
+      ref.invalidate(rewardClaimsProvider);
       await context.push(RewardsPage(medrese: medrese));
     case 'course_assigned':
       ref.invalidate(assignmentsProvider);
@@ -103,6 +105,7 @@ Future<void> openNotification(
       ref.invalidate(icazetRequestsProvider);
       await context.push(MedreseCoursesPage(medrese: medrese));
     case 'reward_request':
+      ref.invalidate(rewardClaimsProvider);
       await context.push(RewardRequestsPage(medrese: medrese));
     case 'comment' || 'post_download' when n.postId != null:
       final post = await ref.read(feedRepositoryProvider).post(n.postId!);
@@ -116,4 +119,22 @@ Future<void> openNotification(
           context.showMessage(error.message);
       }
   }
+}
+
+/// Açık sayfaları tek tek kapatır. popUntil, çıkarken kaydeden sayfaya
+/// (yazılmış sayfa sayısı) sormadan kapatırdı. Sayfa kapanmazsa `false`.
+Future<bool> _backToFirst(NavigatorState navigator) async {
+  while (navigator.canPop()) {
+    late Route<dynamic> top;
+    navigator.popUntil((route) {
+      top = route;
+      return true;
+    });
+    await navigator.maybePop();
+    if (top.isActive) {
+      await top.popped.timeout(const Duration(seconds: 6), onTimeout: () {});
+      if (top.isActive || !navigator.mounted) return false;
+    }
+  }
+  return true;
 }

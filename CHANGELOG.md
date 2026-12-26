@@ -1,6 +1,18 @@
 # Changelog
 
 Sürüm biçimi `x.y.z+build`: `z` hata düzeltme, `y` yeni özellik, `x` geriye uyumsuz büyük değişiklik.
+## 3.0.0+38 — 2026-12-26
+- Baştan aşağı yeni görünüm: Medrese, Dersler, Bugün, Keşfet ve Profil sekmeleri. Namaz ve görevler yaptıkça yanan kandillerle, hafta gökyüzünde bir mahyayla görünür; hedef tamamlanınca kutlanır.
+- Yolculuğun: günlük serin, rozetlerin ve bugüne kadar yaptıkların.
+- Talebelerim: hoca, izin veren her öğrencinin alışkanlıklarını ve gidişatını cümle cümle okur, o hafta ne yapabileceğine dair bir öneri görür. Öğrencinin ayrı rızası gerekir, istediği an geri alır.
+- Hoca rütbeleri: öğrenciler görev, ödev, hatim ve derslerini yaptıkça hoca Mülazım'dan başlayıp yükselir; rütbe üye listesinde görünür.
+- Ödevler: hoca ödev verir, öğrenci "Yaptım" der, hoca onaylar ya da notla geri yollar.
+- Medrese hatmi: 30 cüz paylaşılır, okunan cüzün kandili yanar.
+- Mesajlar: hoca ile öğrenci birebir yazışır; mesaj silinir ve şikayet edilir.
+- İbadet: şehre göre namaz vakitleri ve hatırlatma, kıble, tesbih, kaza namazı takibi, dini günler, dualar ve sureler, Esmaül Hüsna. İnternetsiz çalışır, kayıtlar telefonda kalır.
+- Oyunlar: Bilgi yarışması, Eşini bul, Sıraya diz, Kelimeyi bul, Elif-ba. Oyun puanı sıralamaya ve ödüllere katılmaz.
+- Aydınlatma metni ve görev rızası güncellendi (rıza yeniden istenir); alışkanlık analizi rızası eklendi.
+
 ## 2.13.1+37 — 2026-11-07
 - Paylaşımlara artık yalnız fotoğraf ve PDF eklenir; video ve ses kaldırıldı (depolama alanı sınırlı).
 - Aydınlatma metni güncellendi.

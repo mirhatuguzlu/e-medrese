@@ -9,7 +9,9 @@ import 'package:e_medrese/presentation/features/tasks/student_entries_page.dart'
 import 'package:e_medrese/presentation/features/tasks/student_tasks_section.dart';
 import 'package:e_medrese/presentation/features/tasks/uyum_page.dart';
 import 'package:e_medrese/presentation/widgets/confirm_dialog.dart';
+import 'package:e_medrese/presentation/widgets/kandil.dart';
 import 'package:e_medrese/presentation/widgets/loading_button.dart';
+import 'package:e_medrese/presentation/widgets/panel.dart';
 import 'package:e_medrese/presentation/widgets/result_view.dart';
 import 'package:e_medrese/presentation/widgets/user_avatar.dart';
 import 'package:flutter/material.dart';
@@ -114,19 +116,24 @@ class _TaskTrackingPageState extends ConsumerState<TaskTrackingPage> {
           periodStart: value.periodStart(ref.watch(todayProvider)),
         ),
         AsyncData(value: Ok()) => Center(
-          child: Padding(
-            padding: const EdgeInsets.all(32),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(28, 16, 28, 110),
             child: Column(
-              mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.task_alt, size: 64),
-                const SizedBox(height: 16),
-                const Text(
-                  'Haftalık görevler (namaz, Risale-i Nur, ders, cüz, kitap, '
-                  'Cevşen, uyum) '
-                  'başlatıldığı günden itibaren 7 günlük dönemlerle '
-                  'öğrencilere açılır.',
+                const Kandil(lit: false, size: 72),
+                const SizedBox(height: 20),
+                Text(
+                  'Görevler henüz başlamadı',
                   textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  'Namaz, Risale-i Nur, ders, cüz, kitap, Cevşen ve uyum '
+                  'görevleri başlattığın günden itibaren yedişer günlük '
+                  'dönemlerle talebelerine açılır.',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodyLarge,
                 ),
                 const SizedBox(height: 24),
                 LoadingButton(
@@ -174,79 +181,100 @@ class _Students extends ConsumerWidget {
       AsyncData(value: Ok(:final value)) => value,
       _ => const <String, UyumGrade>{},
     };
+    final text = Theme.of(context).textTheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.all(16),
-          child: Text(
-            '${program.paused ? 'Görevler durduruldu; öğrenciler '
-                      'işaretleyemez.\n' : ''}'
-            'Bu dönem: ${periodLabel(periodStart)}\n'
-            'Puanlar dönem bitince açıklanır. Geçmiş için öğrenciye, '
-            'işaretleri düzeltmek için takvim, uyum vermek için el sıkışma '
-            'simgesine dokun.',
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Bu dönem: ${periodLabel(periodStart)}',
+                style: text.titleMedium,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                program.paused
+                    ? 'Görevler durduruldu; öğrenciler işaretleyemez.'
+                    : 'Puanlar dönem bitince açıklanır. Geçmişi görmek için '
+                          'talebenin adına dokun.',
+                style: text.bodyMedium,
+              ),
+            ],
           ),
         ),
-        const Divider(height: 1),
         Expanded(
-          child: ResultListView<Member>(
+          child: ResultListView<List<Member>>(
             value: ref
                 .watch(membersProvider(medrese.id))
                 .whenData(
                   (r) => r.map(
-                    (list) => list
-                        .where((m) => m.role == MemberRole.student)
-                        .toList(),
+                    (list) => [
+                      if (list
+                              .where((m) => m.role == MemberRole.student)
+                              .toList()
+                          case final students when students.isNotEmpty)
+                        students,
+                    ],
                   ),
                 ),
             onRefresh: () => ref.refresh(membersProvider(medrese.id).future),
+            separated: false,
             emptyIcon: Icons.groups_outlined,
             emptyText: 'Medresede henüz öğrenci yok.',
-            itemBuilder: (context, s) => ListTile(
-              leading: ProfilePhoto(name: s.name, photoPath: s.photoPath),
-              title: Text(displayName(s.name)),
-              subtitle: Text(switch (grades[s.userId]) {
-                final g? => 'Uyum: ${formatPoints(g.points)}/${UyumGrade.max}',
-                null => 'Uyum verilmedi',
-              }),
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  IconButton(
-                    tooltip: 'İşaretleri düzelt',
-                    icon: const Icon(Icons.edit_calendar_outlined),
-                    onPressed: () => context.push(
-                      StudentEntriesPage(
+            itemBuilder: (context, students) => Panel(
+              children: [
+                for (final s in students)
+                  ListTile(
+                    contentPadding: const EdgeInsets.fromLTRB(16, 4, 4, 4),
+                    leading: ProfilePhoto(name: s.name, photoPath: s.photoPath),
+                    title: Text(displayName(s.name)),
+                    subtitle: Text(switch (grades[s.userId]) {
+                      final g? =>
+                        'Uyum: ${formatPoints(g.points)}/${UyumGrade.max}',
+                      null => 'Uyum verilmedi',
+                    }),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          tooltip: 'İşaretleri düzelt',
+                          icon: const Icon(Icons.edit_calendar_outlined),
+                          onPressed: () => context.push(
+                            StudentEntriesPage(
+                              medrese: medrese,
+                              program: program,
+                              studentId: s.userId,
+                              studentName: s.name,
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: 'Uyum puanı ver',
+                          icon: const Icon(Icons.handshake_outlined),
+                          onPressed: () => context.push(
+                            UyumPage(
+                              medrese: medrese,
+                              periodStart: periodStart,
+                              studentId: s.userId,
+                              studentName: s.name,
+                              grade: grades[s.userId],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    onTap: () => context.push(
+                      ScoreHistoryPage(
                         medrese: medrese,
-                        program: program,
                         studentId: s.userId,
                         studentName: s.name,
                       ),
                     ),
                   ),
-                  IconButton(
-                    tooltip: 'Uyum puanı ver',
-                    icon: const Icon(Icons.handshake_outlined),
-                    onPressed: () => context.push(
-                      UyumPage(
-                        medrese: medrese,
-                        periodStart: periodStart,
-                        studentId: s.userId,
-                        studentName: s.name,
-                        grade: grades[s.userId],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              onTap: () => context.push(
-                ScoreHistoryPage(
-                  medrese: medrese,
-                  studentId: s.userId,
-                  studentName: s.name,
-                ),
-              ),
+              ],
             ),
           ),
         ),

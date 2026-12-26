@@ -2,7 +2,7 @@ begin;
 set local role postgres;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(25);
+select plan(35);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000f1', 'a-hoca@test.com'),
@@ -85,10 +85,41 @@ select pg_temp.login('00000000-0000-0000-0000-0000000000f2');
 select throws_ok($$ select my_teacher_progress('70000000-0000-0000-0000-000000000001') $$, 'not allowed', 'öğrenci hoca puanını okuyamaz');
 select is((select count(*)::int from teacher_ranks('70000000-0000-0000-0000-000000000001') where level = 0), 2, 'öğrenci kademeyi görür');
 
+-- Süren haftanın puanı ve notu sızmaz.
+select throws_ok($$ select * from period_scores('70000000-0000-0000-0000-000000000001', current_date) $$, '42501', null, 'puan hesabı doğrudan çağrılamaz');
+
+-- Yabancının sormadan eklediği medresede analiz okunmaz.
+select pg_temp.login('00000000-0000-0000-0000-0000000000f4');
+insert into medreses (id, name) values ('70000000-0000-0000-0000-000000000002', 'Yabancı');
+select add_member_by_email('70000000-0000-0000-0000-000000000002', 'a-ogrenci1@test.com');
+select is((select insight from medrese_insights('70000000-0000-0000-0000-000000000002')), null, 'rıza sonradan eklenen medreseyi kapsamaz');
+select pg_temp.login('00000000-0000-0000-0000-0000000000f2');
+select is(insight_consent_state(), 1, 'eksik rıza bildirilir');
+select give_insight_consent();
+select is(insight_consent_state(), 2, 'yeniden verince hepsini kapsar');
+select pg_temp.login('00000000-0000-0000-0000-0000000000f4');
+select is((select insight -> 'possible' from medrese_insights('70000000-0000-0000-0000-000000000002')), 'null'::jsonb, 'program yoksa olası gün null');
+
+-- Süren programın başlangıcı kaydırılamaz; bitirip yeniden başlatınca günler
+-- yeniden sayılmaz.
+select pg_temp.login('00000000-0000-0000-0000-0000000000f1');
+select throws_ok($$ update task_programs set start_date = start_date - 1 where medrese_id = '70000000-0000-0000-0000-000000000001' $$, 'program is running', 'başlangıç kaydırılamaz');
+select finish_task_program('70000000-0000-0000-0000-000000000001');
+select is((my_teacher_progress('70000000-0000-0000-0000-000000000001') ->> 'points')::int, 2, 'bitince sayılmış günler yeniden sayılmaz');
+update task_programs set active = true, start_date = today_tr() where medrese_id = '70000000-0000-0000-0000-000000000001';
+select is((my_teacher_progress('70000000-0000-0000-0000-000000000001') ->> 'points')::int, 2, 'yeniden başlatınca da sayılmaz');
+select set_uyum('70000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000000f2', 5, 'not');
+select pg_temp.login('00000000-0000-0000-0000-0000000000f2');
+
 -- Rıza geri alma: ziyaretler silinir, hocanın puanı kalır.
 select revoke_task_consent();
 set local role postgres;
 select is((select count(*)::int from app_visits) + (select count(*)::int from insight_consents), 0, 'rıza geri alınınca analiz verisi silinir');
+select is((select count(*)::int from uyum_grades), 0, 'uyum notu da silinir');
+set local role authenticated;
+select pg_temp.login('00000000-0000-0000-0000-0000000000f1');
+select finish_task_program('70000000-0000-0000-0000-000000000001');
+select is((select count(*)::int from weekly_scores where student_id = '00000000-0000-0000-0000-0000000000f2'), 0, 'silinen puan yeniden oluşmaz');
 set local role authenticated;
 select pg_temp.login('00000000-0000-0000-0000-0000000000f1');
 select is((my_teacher_progress('70000000-0000-0000-0000-000000000001') ->> 'points')::int, 2, 'öğrenci rızasını geri alsa da rütbe düşmez');

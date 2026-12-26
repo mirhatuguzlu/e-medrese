@@ -66,9 +66,10 @@ class _RejectRewardPageState extends ConsumerState<RejectRewardPage> {
           padding: const EdgeInsets.all(24),
           children: [
             Text(
-              '${displayName(c.studentName)} · ${c.title}',
-              style: Theme.of(context).textTheme.titleMedium,
+              '${displayName(c.studentName)}, ${c.title}',
+              style: Theme.of(context).textTheme.headlineSmall,
             ),
+            const SizedBox(height: 8),
             const Text(
               'Neden öğrenciye bildirilir; ayrılan puan öğrenciye döner.',
             ),

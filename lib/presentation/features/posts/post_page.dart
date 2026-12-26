@@ -179,7 +179,10 @@ class _PostPageState extends ConsumerState<PostPage> {
                     post: _post,
                     author: _author(_post.authorId, _post.authorName),
                   ),
-                  const Divider(height: 1),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+                    child: Text('Yorumlar', style: theme.textTheme.titleLarge),
+                  ),
                   ...switch (comments) {
                     AsyncData(value: Ok(value: final list)) when list.isEmpty =>
                       [
@@ -193,39 +196,73 @@ class _PostPageState extends ConsumerState<PostPage> {
                       ],
                     AsyncData(value: Ok(value: final list)) => [
                       for (final c in list)
-                        ListTile(
-                          leading: MemberPhoto(
-                            medreseId: widget.medrese.id,
-                            userId: c.authorId,
-                            name: c.authorName,
-                          ),
-                          title: Text(
-                            _author(c.authorId, c.authorName),
-                            style: theme.textTheme.titleSmall,
-                          ),
-                          subtitle: Column(
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 0, 8, 12),
+                          child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(c.body, style: theme.textTheme.bodyMedium),
-                              Text(
-                                formatDateTime(c.createdAt),
-                                style: theme.textTheme.bodySmall,
+                              MemberPhoto(
+                                medreseId: widget.medrese.id,
+                                userId: c.authorId,
+                                name: c.authorName,
+                                radius: 18,
                               ),
-                            ],
-                          ),
-                          // Veritabanı kuralı: yazan ya da kurucu/hoca siler.
-                          trailing: c.authorId == myId || staff
-                              ? IconButton(
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Card(
+                                  margin: EdgeInsets.zero,
+                                  child: Padding(
+                                    padding: const EdgeInsets.fromLTRB(
+                                      16,
+                                      12,
+                                      16,
+                                      12,
+                                    ),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
+                                      children: [
+                                        Text(
+                                          _author(c.authorId, c.authorName),
+                                          style: theme.textTheme.titleSmall,
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          c.body,
+                                          style: theme.textTheme.bodyLarge,
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          formatDateTime(c.createdAt),
+                                          style: theme.textTheme.bodySmall
+                                              ?.copyWith(
+                                                color: theme
+                                                    .colorScheme
+                                                    .onSurfaceVariant,
+                                              ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              // Veritabanı kuralı: yazan ya da kurucu/hoca
+                              // siler.
+                              if (c.authorId == myId || staff)
+                                IconButton(
                                   tooltip: 'Yorumu sil',
                                   icon: const Icon(Icons.delete_outline),
                                   onPressed: () => _deleteComment(c.id),
                                 )
-                              : IconButton(
+                              else
+                                IconButton(
                                   tooltip: 'Yorumu şikayet et',
                                   icon: const Icon(Icons.flag_outlined),
                                   onPressed: () =>
                                       context.push(ReportPage(commentId: c.id)),
                                 ),
+                            ],
+                          ),
                         ),
                     ],
                     AsyncData(value: Err(:final error)) => [
@@ -251,30 +288,37 @@ class _PostPageState extends ConsumerState<PostPage> {
               ),
             ),
           ),
-          const Divider(height: 1),
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _comment,
-                      decoration: const InputDecoration(
-                        hintText: 'Yorum yaz',
-                        border: InputBorder.none,
+          Material(
+            color: theme.colorScheme.surfaceContainer,
+            child: SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: _comment,
+                        decoration: const InputDecoration(
+                          hintText: 'Yorum yaz',
+                        ),
+                        textCapitalization: TextCapitalization.sentences,
+                        minLines: 1,
+                        maxLines: 4,
                       ),
-                      textCapitalization: TextCapitalization.sentences,
-                      minLines: 1,
-                      maxLines: 4,
                     ),
-                  ),
-                  IconButton(
-                    tooltip: 'Gönder',
-                    icon: const Icon(Icons.send),
-                    onPressed: _sending ? null : _send,
-                  ),
-                ],
+                    const SizedBox(width: 8),
+                    IconButton.filled(
+                      tooltip: 'Gönder',
+                      style: IconButton.styleFrom(
+                        minimumSize: const Size(50, 50),
+                      ),
+                      icon: const Icon(Icons.send),
+                      onPressed: _sending ? null : _send,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

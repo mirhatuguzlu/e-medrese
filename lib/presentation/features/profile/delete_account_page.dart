@@ -2,9 +2,11 @@ import 'package:e_medrese/core/core.dart';
 import 'package:e_medrese/data/repositories/auth_repository.dart';
 import 'package:e_medrese/data/repositories/legacy_saved_courses.dart';
 import 'package:e_medrese/data/repositories/local_store.dart';
+import 'package:e_medrese/data/repositories/prayer_repository.dart';
 import 'package:e_medrese/data/repositories/profile_repository.dart';
 import 'package:e_medrese/presentation/widgets/confirm_dialog.dart';
 import 'package:e_medrese/presentation/widgets/loading_button.dart';
+import 'package:e_medrese/services/prayer_alert_service.dart';
 import 'package:e_medrese/services/push_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -37,6 +39,10 @@ class _DeleteAccountPageState extends ConsumerState<DeleteAccountPage> {
     final userId = ref.read(sessionProvider).valueOrNull?.user.id;
     // Oturum kapanınca kullanıcı değişir; kayıtlar önceden alınır.
     final localStore = ref.read(localStoreProvider);
+    final city = ref.read(cityProvider.notifier);
+    final alerts = ref.read(prayerAlertsProvider.notifier);
+    final alertService = ref.read(prayerAlertServiceProvider);
+    final savedCourses = ref.read(legacySavedCoursesProvider);
     // Fotoğraf Storage'da durur, hesapla birlikte silinmez; önce silinir.
     final profile = await ref
         .read(myProfileProvider.future)
@@ -50,8 +56,11 @@ class _DeleteAccountPageState extends ConsumerState<DeleteAccountPage> {
     // Telefonda kalan kayıtlar da silinsin (2.9'un kursları, tesbih, kaza,
     // oyun rekorları).
     if (result is Ok && userId != null) {
-      await ref.read(legacySavedCoursesProvider).remove(userId);
+      await savedCourses.remove(userId);
       await localStore.clear();
+      await city.clear();
+      await alerts.clear();
+      await alertService.sync();
     }
     // Başarılı silmede oturum kapanır, bu sayfa ağaçtan kalkar.
     if (!mounted) return;

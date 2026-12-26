@@ -13,17 +13,11 @@ create table public.teacher_points (
   primary key (medrese_id, teacher_id, source, day)
 );
 
--- Dönem bir kez sayılsın.
-create table public.teacher_periods (
-  medrese_id uuid not null references public.medreses on delete cascade,
-  period_start date not null,
-  primary key (medrese_id, period_start)
-);
-
 alter table public.teacher_points enable row level security;
-alter table public.teacher_periods enable row level security;
-revoke all on public.teacher_points, public.teacher_periods from anon, authenticated;
+revoke all on public.teacher_points from anon, authenticated;
 
+-- Aynı işi silip yeniden yaptırarak rütbe şişirilmesin diye görev dışındaki
+-- kaynakların günlük bir tavanı var.
 create function public.award_teacher(m uuid, t uuid, src text, pts int, d date)
 returns void
 language sql security definer set search_path = '' as $$
@@ -31,41 +25,70 @@ language sql security definer set search_path = '' as $$
   select m, t, src, d, pts
   where pts > 0 and public.role_of(m, t) in ('owner', 'teacher')
   on conflict (medrese_id, teacher_id, source, day)
-  do update set points = public.teacher_points.points + excluded.points
+  do update set points = least(
+    public.teacher_points.points + excluded.points,
+    case src when 'odev' then 150 when 'hatim' then 60 when 'kurs' then 50
+      else 1000000 end
+  )
 $$;
 
 -- 1) Görevler: biten dönemde bir öğrencinin kendi işaretlediği her gün 1 puan --
 
-alter table public.task_entries add column by_staff boolean not null default false;
+-- counted: hocalara sayıldı; her girdi bir kez sayılır. Eski girdileri kimin
+-- yazdığı bilinmediği için onlar sayılmış kabul edilir.
+alter table public.task_entries
+  add column by_staff boolean not null default false,
+  add column counted boolean not null default true;
+alter table public.task_entries alter column counted set default false;
 
 create function public.stamp_task_entry() returns trigger
 language plpgsql set search_path = '' as $$
 begin
   new.by_staff := auth.uid() is distinct from new.student_id;
+  if tg_op = 'INSERT' then
+    new.counted := false;
+  end if;
   return new;
 end $$;
 
 create trigger task_entries_stamp
-before insert or update on public.task_entries
+before insert or update of value on public.task_entries
 for each row execute function public.stamp_task_entry();
 
-create function public.award_period(m uuid, p date) returns void
-language plpgsql security definer set search_path = '' as $$
-declare
-  n int;
-begin
-  insert into public.teacher_periods (medrese_id, period_start) values (m, p)
-  on conflict do nothing;
-  if not found then
-    return;
-  end if;
-  select count(distinct (student_id, day)) into n from public.task_entries
-  where medrese_id = m and day between p and p + 6 and not by_staff;
-  perform public.award_teacher(m, user_id, 'gorev', n, least(p + 7, public.today_tr()))
-  from public.medrese_members
-  where medrese_id = m and role in ('owner', 'teacher')
-    and joined_at < (p + 7)::timestamptz;
-end $$;
+-- [upto] gününden önceki, henüz sayılmamış öğrenci günlerini sayar.
+create function public.award_days(m uuid, upto date) returns void
+language sql security definer set search_path = '' as $$
+  with fresh as (
+    update public.task_entries set counted = true
+    where medrese_id = m and day < upto and not by_staff and not counted
+    returning student_id, day
+  ),
+  days as (
+    select distinct f.student_id, f.day from fresh f
+    where not exists (
+      select 1 from public.task_entries o
+      where o.medrese_id = m and o.student_id = f.student_id and o.day = f.day
+        and o.counted and not o.by_staff
+    )
+  )
+  select public.award_teacher(m, mm.user_id, 'gorev', (
+    select count(*)::int from days
+    where day >= (mm.joined_at at time zone 'Europe/Istanbul')::date
+  ), public.today_tr())
+  from public.medrese_members mm
+  where mm.medrese_id = m and mm.role in ('owner', 'teacher')
+$$;
+
+-- Rızası olmayanın puanı yazılmaz; geri alınca silinenler yeniden oluşmaz.
+create function public.save_period_scores(m uuid, p date) returns void
+language sql security definer set search_path = '' as $$
+  insert into public.weekly_scores (medrese_id, student_id, period_start, total, details, note)
+  select m, s.student_id, p, s.total, s.details, s.note
+  from public.period_scores(m, p) s
+  where public.has_task_consent(s.student_id)
+    or public.course_consent_version(s.student_id) >= 3
+  on conflict do nothing
+$$;
 
 create or replace function public.finalize_task_scores(m uuid) returns void
 language plpgsql security definer set search_path = '' as $$
@@ -84,12 +107,10 @@ begin
     select prog.start_date + 7 * i
     from generate_series(0, (public.today_tr() - prog.start_date) / 7 - 1) i
   loop
-    insert into public.weekly_scores (medrese_id, student_id, period_start, total, details, note)
-    select m, s.student_id, p, s.total, s.details, s.note
-    from public.period_scores(m, p) s
-    on conflict do nothing;
-    perform public.award_period(m, p);
+    perform public.save_period_scores(m, p);
   end loop;
+  perform public.award_days(
+    m, prog.start_date + 7 * ((public.today_tr() - prog.start_date) / 7));
 end $$;
 
 create or replace function public.finish_task_program(m uuid) returns void
@@ -102,15 +123,32 @@ begin
   end if;
   perform public.finalize_task_scores(m);
   if p is not null then
-    insert into public.weekly_scores (medrese_id, student_id, period_start, total, details, note)
-    select m, s.student_id, p, s.total, s.details, s.note
-    from public.period_scores(m, p) s
-    on conflict do nothing;
-    perform public.award_period(m, p);
+    perform public.save_period_scores(m, p);
+    perform public.award_days(m, public.today_tr() + 1);
   end if;
   update public.task_programs set active = false, paused = false
   where medrese_id = m;
 end $$;
+
+-- Süren programın başlangıcı kaydırılırsa aynı günler yeniden puanlanır.
+-- Yanlışlıkla bitirilip yeniden başlatılan programın yarım puanı da silinir;
+-- dönem bitince baştan hesaplanır.
+create function public.guard_program_dates() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if old.active and new.active and new.start_date <> old.start_date then
+    raise exception 'program is running';
+  end if;
+  if not old.active and new.active then
+    delete from public.weekly_scores
+    where medrese_id = new.medrese_id and period_start >= new.start_date;
+  end if;
+  return new;
+end $$;
+
+create trigger task_programs_guard
+before update on public.task_programs
+for each row execute function public.guard_program_dates();
 
 -- 2) Ödev: onaylanan her ödev, veren hocaya 5 puan ------------------------------
 
@@ -183,6 +221,10 @@ create trigger on_lesson_completed
 after insert or update on public.lesson_progress
 for each row execute function public.award_lesson();
 
+-- Bitmiş dersi silip yeniden yazarak puan toplanmasın; rızayı geri alma
+-- fonksiyonu kayıtları yine siler.
+revoke delete on public.lesson_progress from anon, authenticated;
+
 -- 5) Okuma ----------------------------------------------------------------------
 
 -- Kademe eşikleri; adları uygulamada (TeacherRank).
@@ -243,14 +285,18 @@ end $$;
 
 revoke execute on function
   public.award_teacher(uuid, uuid, text, int, date),
-  public.award_period(uuid, date),
+  public.award_days(uuid, date),
+  public.save_period_scores(uuid, date),
   public.review_homework(uuid, uuid, boolean, text),
   public.teacher_ranks(uuid),
   public.my_teacher_progress(uuid)
 from public, anon;
 revoke execute on function
   public.award_teacher(uuid, uuid, text, int, date),
-  public.award_period(uuid, date)
+  public.award_days(uuid, date),
+  public.save_period_scores(uuid, date),
+  -- Süren haftanın puanı ve hocanın notu sandığa kadar gizli.
+  public.period_scores(uuid, date)
 from authenticated;
 grant execute on function
   public.review_homework(uuid, uuid, boolean, text),

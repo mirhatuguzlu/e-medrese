@@ -60,11 +60,12 @@ class _AddMemberPageState extends ConsumerState<AddMemberPage> {
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
           children: [
-            const Text(
+            Text(
               'Uygulamaya kayıtlı birinin e-postasını yaz. '
               'Kayıtlı değilse davet koduyla katılabilir.',
+              style: Theme.of(context).textTheme.bodyLarge,
             ),
             const SizedBox(height: 24),
             TextFormField(

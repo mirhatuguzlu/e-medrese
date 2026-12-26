@@ -11,6 +11,11 @@ void main() {
 
   Future<void> pumpHome(WidgetTester tester) async {
     repo = FakeMedreseRepository();
+    // Medrese sayfasının bütün satırları çizilsin.
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(800, 1800);
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [

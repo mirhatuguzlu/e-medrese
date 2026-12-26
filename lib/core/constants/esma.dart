@@ -1,0 +1,141 @@
+/// Allah'ın 99 güzel ismi, Tirmizi'nin rivayetindeki sırayla (hadis no 3507).
+/// Anlamlar kısaca kendi cümlelerimizle yazıldı.
+library;
+
+/// Bir isim.
+final class Esma {
+  /// İsim.
+  const Esma(this.arabic, this.name, this.meaning);
+
+  /// Harekeli Arapçası.
+  final String arabic;
+
+  /// Türkçe okunuşu.
+  final String name;
+
+  /// Kısa anlamı.
+  final String meaning;
+}
+
+/// 99 isim.
+const esma = [
+  Esma(
+    'اللَّهُ',
+    'Allah',
+    'Bütün güzel isimlerin sahibi olan Rabbimizin özel adı',
+  ),
+  Esma('الرَّحْمَنُ', 'er-Rahmân', 'Bütün yaratılanlara merhamet eden'),
+  Esma('الرَّحِيمُ', 'er-Rahîm', 'İnananlara ahirette de sonsuz merhamet eden'),
+  Esma('الْمَلِكُ', 'el-Melik', 'Her şeyin gerçek hükümdarı'),
+  Esma('الْقُدُّوسُ', 'el-Kuddûs', 'Her türlü eksiklikten uzak olan'),
+  Esma('السَّلَامُ', 'es-Selâm', 'Esenlik veren, kullarını selamete çıkaran'),
+  Esma('الْمُؤْمِنُ', 'el-Mü’min', 'Güven veren, sözünde duran'),
+  Esma('الْمُهَيْمِنُ', 'el-Müheymin', 'Her şeyi gözetip koruyan'),
+  Esma('الْعَزِيزُ', 'el-Azîz', 'Hiç yenilmeyen, güçlü ve değerli'),
+  Esma('الْجَبَّارُ', 'el-Cebbâr', 'Dilediğini yapan, kırılanı onaran'),
+  Esma('الْمُتَكَبِّرُ', 'el-Mütekebbir', 'Büyüklüğünde eşi olmayan'),
+  Esma('الْخَالِقُ', 'el-Hâlık', 'Her şeyi yoktan yaratan'),
+  Esma('الْبَارِئُ', 'el-Bâri’', 'Yarattığını kusursuz ve uyumlu yapan'),
+  Esma('الْمُصَوِّرُ', 'el-Musavvir', 'Her varlığa ayrı bir biçim veren'),
+  Esma('الْغَفَّارُ', 'el-Gaffâr', 'Günahları tekrar tekrar bağışlayan'),
+  Esma('الْقَهَّارُ', 'el-Kahhâr', 'Her şeye üstün gelen'),
+  Esma('الْوَهَّابُ', 'el-Vehhâb', 'Karşılıksız ve bol bol veren'),
+  Esma('الرَّزَّاقُ', 'er-Rezzâk', 'Bütün canlıların rızkını veren'),
+  Esma('الْفَتَّاحُ', 'el-Fettâh', 'Kapıları açan, zorlukları kolaylaştıran'),
+  Esma('الْعَلِيمُ', 'el-Alîm', 'Gizli açık her şeyi bilen'),
+  Esma('الْقَابِضُ', 'el-Kâbıd', 'Dilediğine rızkı daraltan'),
+  Esma('الْبَاسِطُ', 'el-Bâsıt', 'Dilediğine rızkı genişleten'),
+  Esma('الْخَافِضُ', 'el-Hâfıd', 'Haksızlıkta büyüklenenleri alçaltan'),
+  Esma('الرَّافِعُ', 'er-Râfi’', 'Dilediğini yükselten'),
+  Esma('الْمُعِزُّ', 'el-Mu’izz', 'Dilediğine değer ve şeref veren'),
+  Esma('الْمُذِلُّ', 'el-Müzill', 'Dilediğini değersiz kılan'),
+  Esma('السَّمِيعُ', 'es-Semî’', 'Her sesi işiten'),
+  Esma('الْبَصِيرُ', 'el-Basîr', 'Her şeyi gören'),
+  Esma('الْحَكَمُ', 'el-Hakem', 'Son hükmü veren'),
+  Esma('الْعَدْلُ', 'el-Adl', 'Tam adaletli olan'),
+  Esma('اللَّطِيفُ', 'el-Latîf', 'İncelikle lütfeden, en ince işi bilen'),
+  Esma('الْخَبِيرُ', 'el-Habîr', 'Her şeyin iç yüzünden haberdar olan'),
+  Esma('الْحَلِيمُ', 'el-Halîm', 'Ceza vermekte acele etmeyen'),
+  Esma('الْعَظِيمُ', 'el-Azîm', 'Büyüklüğü akılla kavranamayan'),
+  Esma('الْغَفُورُ', 'el-Gafûr', 'Bağışlaması çok olan'),
+  Esma('الشَّكُورُ', 'eş-Şekûr', 'Az iyiliğe çok karşılık veren'),
+  Esma('الْعَلِيُّ', 'el-Aliyy', 'Yücelerin yücesi'),
+  Esma('الْكَبِيرُ', 'el-Kebîr', 'Büyüklüğünün sınırı olmayan'),
+  Esma('الْحَفِيظُ', 'el-Hafîz', 'Her şeyi koruyup saklayan'),
+  Esma('الْمُقِيتُ', 'el-Mukît', 'Her canlının gıdasını veren'),
+  Esma('الْحَسِيبُ', 'el-Hasîb', 'Kullarının hesabını gören, onlara yeten'),
+  Esma('الْجَلِيلُ', 'el-Celîl', 'Ululuk ve heybet sahibi'),
+  Esma('الْكَرِيمُ', 'el-Kerîm', 'Cömertliği bitmeyen'),
+  Esma('الرَّقِيبُ', 'er-Rakîb', 'Her an gözeten'),
+  Esma('الْمُجِيبُ', 'el-Mucîb', 'Dualara karşılık veren'),
+  Esma('الْوَاسِعُ', 'el-Vâsi’', 'Rahmeti ve ilmi her şeyi kuşatan'),
+  Esma('الْحَكِيمُ', 'el-Hakîm', 'Her işini hikmetle yapan'),
+  Esma('الْوَدُودُ', 'el-Vedûd', 'Kullarını seven, sevilmeye en layık olan'),
+  Esma('الْمَجِيدُ', 'el-Mecîd', 'Şanı yüce, iyiliği bol olan'),
+  Esma('الْبَاعِثُ', 'el-Bâis', 'Ölüleri dirilten, peygamber gönderen'),
+  Esma('الشَّهِيدُ', 'eş-Şehîd', 'Her şeye her an tanık olan'),
+  Esma('الْحَقُّ', 'el-Hakk', 'Varlığı hiç değişmeyen gerçek'),
+  Esma('الْوَكِيلُ', 'el-Vekîl', 'Kendisine güvenilip dayanılan'),
+  Esma('الْقَوِيُّ', 'el-Kaviyy', 'Gücü hiç tükenmeyen'),
+  Esma('الْمَتِينُ', 'el-Metîn', 'Çok sağlam, sarsılmaz olan'),
+  Esma('الْوَلِيُّ', 'el-Veliyy', 'İnananların dostu ve yardımcısı'),
+  Esma('الْحَمِيدُ', 'el-Hamîd', 'Her övgüye layık olan'),
+  Esma('الْمُحْصِي', 'el-Muhsî', 'Her şeyi tek tek sayıp bilen'),
+  Esma('الْمُبْدِئُ', 'el-Mübdi’', 'Örneksiz, ilk kez yaratan'),
+  Esma('الْمُعِيدُ', 'el-Mu’îd', 'Yarattığını yeniden var eden'),
+  Esma('الْمُحْيِي', 'el-Muhyî', 'Can veren, dirilten'),
+  Esma('الْمُمِيتُ', 'el-Mümît', 'Ölümü yaratan'),
+  Esma('الْحَيُّ', 'el-Hayy', 'Hep diri olan'),
+  Esma('الْقَيُّومُ', 'el-Kayyûm', 'Her şeyi ayakta tutan'),
+  Esma(
+    'الْوَاجِدُ',
+    'el-Vâcid',
+    'İstediğini bulan, hiçbir şeye muhtaç olmayan',
+  ),
+  Esma('الْمَاجِدُ', 'el-Mâcid', 'Şanı ve keremi büyük olan'),
+  Esma('الْوَاحِدُ', 'el-Vâhid', 'Tek olan, ortağı bulunmayan'),
+  Esma(
+    'الصَّمَدُ',
+    'es-Samed',
+    'Herkesin muhtaç olduğu, kendisi muhtaç olmayan',
+  ),
+  Esma('الْقَادِرُ', 'el-Kâdir', 'Her şeye gücü yeten'),
+  Esma('الْمُقْتَدِرُ', 'el-Muktedir', 'Her şeyde kudretini gösteren'),
+  Esma('الْمُقَدِّمُ', 'el-Mukaddim', 'Dilediğini öne alan'),
+  Esma('الْمُؤَخِّرُ', 'el-Muahhir', 'Dilediğini geriye bırakan'),
+  Esma('الْأَوَّلُ', 'el-Evvel', 'Başlangıcı olmayan'),
+  Esma('الْآخِرُ', 'el-Âhir', 'Sonu olmayan'),
+  Esma('الظَّاهِرُ', 'ez-Zâhir', 'Varlığı eserleriyle apaçık olan'),
+  Esma('الْبَاطِنُ', 'el-Bâtın', 'Zatı akılla kavranamayan, gizli olan'),
+  Esma('الْوَالِي', 'el-Vâlî', 'Bütün işleri yöneten'),
+  Esma('الْمُتَعَالِي', 'el-Müteâlî', 'Her şeyden üstün ve yüce olan'),
+  Esma('الْبَرُّ', 'el-Berr', 'İyiliği ve ihsanı bol olan'),
+  Esma('التَّوَّابُ', 'et-Tevvâb', 'Tövbeleri çokça kabul eden'),
+  Esma('الْمُنْتَقِمُ', 'el-Müntakım', 'Suçluyu adaletiyle cezalandıran'),
+  Esma('الْعَفُوُّ', 'el-Afüvv', 'Affeden, günahları silen'),
+  Esma('الرَّءُوفُ', 'er-Raûf', 'Çok şefkatli olan'),
+  Esma('مَالِكُ الْمُلْكِ', 'Mâlikü’l-mülk', 'Bütün varlığın tek sahibi'),
+  Esma(
+    'ذُو الْجَلَالِ وَالْإِكْرَامِ',
+    'Zü’l-celâli ve’l-ikrâm',
+    'Hem ululuk hem cömertlik sahibi',
+  ),
+  Esma('الْمُقْسِطُ', 'el-Muksıt', 'Her işini adaletle yapan'),
+  Esma(
+    'الْجَامِعُ',
+    'el-Câmi’',
+    'Dağılanı bir araya getiren, insanları mahşerde toplayan',
+  ),
+  Esma('الْغَنِيُّ', 'el-Ganiyy', 'Zengin olan, hiçbir şeye muhtaç olmayan'),
+  Esma('الْمُغْنِي', 'el-Muğnî', 'Dilediğini zengin eden'),
+  Esma('الْمَانِعُ', 'el-Mâni’', 'Dilemediği şeye engel olan'),
+  Esma('الضَّارُّ', 'ed-Dârr', 'Zarar verenleri de imtihan için yaratan'),
+  Esma('النَّافِعُ', 'en-Nâfi’', 'Fayda verenleri yaratan'),
+  Esma('النُّورُ', 'en-Nûr', 'Âlemleri aydınlatan'),
+  Esma('الْهَادِي', 'el-Hâdî', 'Doğru yolu gösteren'),
+  Esma('الْبَدِيعُ', 'el-Bedî’', 'Eşsiz güzellikte yaratan'),
+  Esma('الْبَاقِي', 'el-Bâkî', 'Varlığı hiç sona ermeyen'),
+  Esma('الْوَارِثُ', 'el-Vâris', 'Her şey yok olunca da kalan, son sahip'),
+  Esma('الرَّشِيدُ', 'er-Reşîd', 'Doğruyu gösteren, her işi yerinde olan'),
+  Esma('الصَّبُورُ', 'es-Sabûr', 'Çok sabırlı olan'),
+];

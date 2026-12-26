@@ -193,7 +193,7 @@ void main() {
       await pump(tester);
       expect(find.text('Temel Akaid'), findsOneWidget);
       expect(find.text('Hoca Efendi'), findsOneWidget);
-      expect(find.text('3 ders · 30 dk'), findsOneWidget);
+      expect(find.text('Akaid, 3 ders, 30 dk'), findsOneWidget);
       expect(find.text('Kaldığın yerden devam et'), findsNothing);
     });
 
@@ -201,7 +201,7 @@ void main() {
       repo.progressMap['l1'] = _p('l1', day: 1, done: true);
       await pump(tester);
       expect(find.text('Kaldığın yerden devam et'), findsOneWidget);
-      expect(find.text('Ders 2 · Ders başlığı 2'), findsOneWidget);
+      expect(find.text('Ders 2: Ders başlığı 2'), findsOneWidget);
       expect(find.text('1/3 ders'), findsWidgets);
     });
 
@@ -214,8 +214,8 @@ void main() {
       await tester.tap(find.text('Hoca Efendi'));
       await tester.pumpAndSettle();
       expect(find.text('Devam et: Ders 2'), findsOneWidget);
-      expect(find.text('%33'), findsOneWidget);
-      expect(find.text('Ders 1 · 10 dk · Tamamlandı'), findsOneWidget);
+      expect(find.text('1/3 ders'), findsOneWidget);
+      expect(find.text('Ders 1, 10 dk, Tamamlandı'), findsOneWidget);
       expect(find.text('Giriş'), findsOneWidget);
     });
 
@@ -250,7 +250,7 @@ void main() {
       await pump(tester);
       await tester.tap(find.byTooltip('Kurs yönetimi'));
       await tester.pumpAndSettle();
-      expect(find.text('Yayında · 3 ders · Akaid'), findsOneWidget);
+      expect(find.text('Yayında, 3 ders, Akaid'), findsOneWidget);
       await tester.tap(find.text('Temel Akaid'));
       await tester.pumpAndSettle();
       expect(find.text('1. Ders başlığı 1'), findsOneWidget);
@@ -378,7 +378,7 @@ void _assignmentTests() {
         ),
       );
     await pump(tester, const OnlineMedresePage());
-    expect(find.text('Hocan verdi · son gün 20.11'), findsOneWidget);
+    expect(find.text('Hocan verdi, son gün 20.11'), findsOneWidget);
     expect(
       tester.getTopLeft(find.text('Temel Akaid')).dy,
       lessThan(tester.getTopLeft(find.text('Fıkıh Usulü')).dy),
@@ -426,7 +426,7 @@ void _assignmentTests() {
     await pump(tester, const MedreseCoursesPage(medrese: medrese));
     await tester.tap(find.text('Temel Akaid'));
     await tester.pumpAndSettle();
-    expect(find.text('1/3 ders · son izleme 07.11.2026 10:00'), findsOneWidget);
+    expect(find.text('1/3 ders, son izleme 07.11.2026 10:00'), findsOneWidget);
     expect(find.text('İlerlemesini paylaşmaya rıza vermedi.'), findsOneWidget);
     await tester.tap(find.byTooltip('Kursu geri al'));
     await tester.pumpAndSettle();
@@ -442,14 +442,14 @@ void _assignmentTests() {
     await pump(tester, const CoursePage(courseId: 'c1'));
     await tester.tap(find.text('Kursu bitirdin'));
     await tester.pumpAndSettle();
-    expect(find.text('TAMAMLAMA BELGESİ'), findsOneWidget);
+    expect(find.text('Tamamlama belgesi'), findsOneWidget);
     expect(find.text('Temel Akaid'), findsOneWidget);
     expect(find.text('06.11.2026'), findsOneWidget);
   });
 
   testWidgets('derse not yazılır', (tester) async {
     await pump(tester, const LessonNotePage(lessonId: 'l1', seconds: 187));
-    expect(find.text('Not · 3:07'), findsOneWidget);
+    expect(find.text('3:07 için not'), findsOneWidget);
     await tester.enterText(find.byType(TextFormField), 'Güzel bir örnek');
     await tester.tap(find.text('Kaydet'));
     await tester.pumpAndSettle();

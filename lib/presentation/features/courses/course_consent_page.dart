@@ -78,16 +78,21 @@ class _CourseConsentPageState extends ConsumerState<CourseConsentPage> {
       body: Column(
         children: [
           const Expanded(child: LegalText(asset: courseConsentAsset)),
+          const Divider(height: 1),
           SafeArea(
+            top: false,
             child: Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
               child: switch (given) {
                 null => const SizedBox.shrink(),
                 true => Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Text('Rıza verdin; dersleri izleyebilirsin.'),
-                    const SizedBox(height: 8),
+                    const Text(
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                      'Rıza verdin; dersleri izleyebilirsin.',
+                    ),
+                    const SizedBox(height: 12),
                     OutlinedButton(
                       onPressed: _loading ? null : () => _change(give: false),
                       child: const Text('Rızamı geri al ve verilerimi sil'),

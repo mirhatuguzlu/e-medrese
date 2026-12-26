@@ -111,9 +111,7 @@ class _IcazetPageState extends ConsumerState<IcazetPage> {
             Text(
               course.title,
               textAlign: TextAlign.center,
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
+              style: theme.textTheme.titleLarge,
             ),
             const SizedBox(height: 8),
             Text(
@@ -202,7 +200,7 @@ class _MedreseIcazet extends StatelessWidget {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Hocanın onayını bekliyor · '
+                        'Hocanın onayını bekliyor. İstek tarihi: '
                         '${formatDateTime(r!.createdAt)}',
                       ),
                     ),
@@ -215,7 +213,7 @@ class _MedreseIcazet extends StatelessWidget {
                     if (r!.decidedByName.isNotEmpty)
                       '${displayName(r.decidedByName)} onayladı',
                     if (r.decidedAt != null) formatDateTime(r.decidedAt!),
-                  ].join(' · '),
+                  ].join(', '),
                 ),
                 if (r.note.isNotEmpty) ...[
                   const SizedBox(height: 4),

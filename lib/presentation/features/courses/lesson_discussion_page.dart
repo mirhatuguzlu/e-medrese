@@ -107,7 +107,7 @@ class _LessonDiscussionPageState extends ConsumerState<LessonDiscussionPage> {
             child: Align(
               alignment: Alignment.centerLeft,
               child: Text(
-                '${widget.medrese.name} · ${widget.lesson.title}',
+                '${widget.medrese.name}, ${widget.lesson.title}',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.bodySmall,
@@ -237,7 +237,6 @@ class _LessonDiscussionPageState extends ConsumerState<LessonDiscussionPage> {
                             hintText: staff
                                 ? 'Cevap yaz'
                                 : 'Soru ya da yorum yaz',
-                            border: InputBorder.none,
                           ),
                           textCapitalization: TextCapitalization.sentences,
                           maxLength: 2000,

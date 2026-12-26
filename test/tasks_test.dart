@@ -1,5 +1,7 @@
+import 'package:e_medrese/core/core.dart';
 import 'package:e_medrese/data/repositories/auth_repository.dart';
 import 'package:e_medrese/data/repositories/medrese_repository.dart';
+import 'package:e_medrese/data/repositories/prayer_repository.dart';
 import 'package:e_medrese/data/repositories/task_repository.dart';
 import 'package:e_medrese/domain/entities/course.dart';
 import 'package:e_medrese/domain/entities/medrese.dart';
@@ -11,6 +13,8 @@ import 'package:e_medrese/presentation/features/tasks/score_history_page.dart';
 import 'package:e_medrese/presentation/features/tasks/star_view.dart';
 import 'package:e_medrese/presentation/features/tasks/task_tracking_page.dart';
 import 'package:e_medrese/presentation/features/tasks/tasks_tab_page.dart';
+import 'package:e_medrese/presentation/features/teacher/teacher_today_page.dart';
+import 'package:e_medrese/presentation/widgets/kandil.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -36,6 +40,21 @@ Medrese _medrese(
   myRole: role,
 );
 
+/// Yazmayı reddeden sunucu.
+class _FailingTasks extends FakeTaskRepository {
+  _FailingTasks({super.taskProgram});
+
+  @override
+  Future<Result<void, AppFailure>> setEntry({
+    required String medreseId,
+    required String studentId,
+    required String taskId,
+    required DateTime day,
+    required int item,
+    required num? value,
+  }) async => const Err(ConnectionFailure());
+}
+
 void main() {
   late FakeTaskRepository tasks;
   late FakeMedreseRepository medreses;
@@ -47,8 +66,13 @@ void main() {
     List<WeeklyScore> scores = const [],
     FakeConsentRepository? consent,
     FakeCourseRepository? courses,
+    bool failing = false,
   }) async {
-    tasks = FakeTaskRepository(taskProgram: program)..scoreList.addAll(scores);
+    tasks =
+        (failing
+              ? _FailingTasks(taskProgram: program)
+              : FakeTaskRepository(taskProgram: program))
+          ..scoreList.addAll(scores);
     // Bütün kartlar ve günler ekrana sığsın.
     tester.view.physicalSize = const Size(1080, 4000);
     addTearDown(tester.view.reset);
@@ -61,6 +85,8 @@ void main() {
           medreseRepositoryProvider.overrideWithValue(medreses),
           taskRepositoryProvider.overrideWithValue(tasks),
           todayProvider.overrideWithValue(_today),
+          clockProvider.overrideWithValue(() => DateTime(2026, 10, 28, 13)),
+          await prefsOverride(),
         ],
         child: MaterialApp(home: home),
       ),
@@ -69,18 +95,27 @@ void main() {
   }
 
   Future<void> openTask(WidgetTester tester, String title) async {
+    await tester.ensureVisible(find.text(title));
+    await tester.pumpAndSettle();
     await tester.tap(find.text(title));
     await tester.pumpAndSettle();
   }
 
+  Finder lamp(String label) => find.bySemanticsLabel(label);
+  bool isLit(WidgetTester tester, String label) => tester
+      .widget<Kandil>(
+        find.descendant(of: lamp(label), matching: find.byType(Kandil)),
+      )
+      .lit;
+
   setUp(() => medreses = FakeMedreseRepository());
 
-  testWidgets('tek medresenin hocasına görev takibi doğrudan açılır', (
+  testWidgets('tek medresenin hocasına kendi günü doğrudan açılır', (
     tester,
   ) async {
     medreses.medreses.add(_medrese(MemberRole.teacher));
     await pump(tester, const TasksTabPage(), program: _program);
-    expect(find.byTooltip('Görevleri durdur'), findsOneWidget);
+    expect(find.byType(TeacherTodayPage), findsOneWidget);
   });
 
   testWidgets('başlatılmamış görevler öğrenciye yazılır', (tester) async {
@@ -89,7 +124,9 @@ void main() {
     expect(find.text('Hocan henüz görevleri başlatmadı.'), findsOneWidget);
   });
 
-  testWidgets('öğrenci ana sayfasında görevler kare kartlar', (tester) async {
+  testWidgets('öğrencinin bugününde kandiller ve bekleyen görevler', (
+    tester,
+  ) async {
     medreses.medreses.add(_medrese(MemberRole.student));
     await pump(tester, const TasksTabPage(), program: _program);
 
@@ -103,7 +140,63 @@ void main() {
         t.kind == TaskKind.course ? findsNothing : findsOneWidget,
       );
     }
-    expect(find.byType(GridView), findsOneWidget);
+    for (final vakit in testTasks.first.items) {
+      expect(isLit(tester, vakit), isFalse);
+    }
+    // Çarşamba ders yok: bekleyen risale, cüz, kitap ve cevşen.
+    expect(find.text('Sırada 4 görev var'), findsOneWidget);
+    expect(find.text('Sonraki gün: 29.10 Perşembe'), findsOneWidget);
+  });
+
+  testWidgets('kandil yanar, beşincide kutlanır, yeniden dokununca söner', (
+    tester,
+  ) async {
+    medreses.medreses.add(_medrese(MemberRole.student));
+    await pump(tester, const TasksTabPage(), program: _program);
+    // Art arda hızlı dokunuşlar kaybolmaz, sırayla yazılır.
+    for (final vakit in ['Sabah', 'Öğle', 'İkindi', 'Akşam']) {
+      await tester.tap(lamp(vakit));
+    }
+    await tester.pumpAndSettle();
+    expect(tasks.calls, [for (var i = 0; i < 4; i++) 'namaz 28 $i 1']);
+    expect(find.textContaining('son bir kandil kaldı'), findsOneWidget);
+    expect(find.text('Bütün kandillerin yandı'), findsNothing);
+
+    await tester.tap(lamp('Yatsı'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Bütün kandillerin yandı'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.text('Bütün kandillerin yandı'), findsNothing);
+    expect(isLit(tester, 'Yatsı'), isTrue);
+
+    // Aç-kapa ters sırada ulaşmaz. Yatsı sönük: yeniden kutlanmasın.
+    await tester.tap(lamp('Yatsı'));
+    await tester.pumpAndSettle();
+    await tester.tap(lamp('Sabah'));
+    await tester.pump();
+    await tester.tap(lamp('Sabah'));
+    await tester.pump();
+    await tester.tap(lamp('Sabah'));
+    await tester.pumpAndSettle();
+    expect(tasks.calls.skip(6), [
+      'namaz 28 0 null',
+      'namaz 28 0 1',
+      'namaz 28 0 null',
+    ]);
+    expect(isLit(tester, 'Sabah'), isFalse);
+  });
+
+  testWidgets('kaydedilemeyen kandil söner, kutlanmaz', (tester) async {
+    medreses.medreses.add(_medrese(MemberRole.student));
+    await pump(tester, const TasksTabPage(), program: _program, failing: true);
+    for (final vakit in testTasks.first.items) {
+      await tester.tap(lamp(vakit));
+    }
+    await tester.pumpAndSettle();
+    expect(find.text('İnternet bağlantısı yok.'), findsOneWidget);
+    expect(find.text('Bütün kandillerin yandı'), findsNothing);
+    expect(isLit(tester, 'Sabah'), isFalse);
   });
 
   testWidgets('hoca kurs verdiyse kurs görevi görünür, kurslara götürür', (
@@ -139,7 +232,7 @@ void main() {
       program: _program,
       consent: consent,
     );
-    expect(find.byType(GridView), findsNothing);
+    expect(lamp('Sabah'), findsNothing);
 
     await tester.tap(find.textContaining('açık rıza ver'));
     await tester.pumpAndSettle();
@@ -154,18 +247,18 @@ void main() {
     await tester.tap(find.text('Rıza ver'));
     await tester.pumpAndSettle();
     expect(consent.calls, ['give']);
-    expect(find.byType(GridView), findsOneWidget);
+    expect(lamp('Sabah'), findsOneWidget);
   });
 
-  testWidgets('program yoksa ya da hocaysa görev kartı yok', (tester) async {
+  testWidgets('program yoksa ya da hocaysa kandil yok', (tester) async {
     medreses.medreses.add(_medrese(MemberRole.student));
     await pump(tester, const TasksTabPage());
-    expect(find.byType(GridView), findsNothing);
+    expect(lamp('Sabah'), findsNothing);
 
     medreses = FakeMedreseRepository()
       ..medreses.add(_medrese(MemberRole.teacher));
     await pump(tester, const TasksTabPage(), program: _program);
-    expect(find.byType(GridView), findsNothing);
+    expect(lamp('Sabah'), findsNothing);
   });
 
   testWidgets('namaz vakti işaretlenir, gelecek günler kapalı', (tester) async {
@@ -173,19 +266,18 @@ void main() {
     await pump(tester, const TasksTabPage(), program: _program);
     await openTask(tester, 'Namaz');
 
-    expect(find.text('Bu gün henüz gelmedi.'), findsNWidgets(5));
-    await tester.tap(find.widgetWithText(FilterChip, 'Sabah').at(1));
+    // Bugün açık, dün kilitli; gelecek günlerin kandili yok.
+    expect(lamp('Sabah'), findsNWidgets(2));
+    expect(find.byTooltip('Bu gün geçti; değiştirilemez.'), findsOneWidget);
+    await tester.tap(lamp('Sabah').last);
     await tester.pumpAndSettle();
+    expect(tasks.calls, isEmpty);
 
+    await tester.tap(lamp('Sabah').first);
+    await tester.pumpAndSettle();
     expect(tasks.calls, ['namaz 28 0 1']);
-    expect(
-      tester
-          .widget<FilterChip>(find.widgetWithText(FilterChip, 'Sabah').at(1))
-          .selected,
-      isTrue,
-    );
 
-    await tester.tap(find.widgetWithText(FilterChip, 'Sabah').at(1));
+    await tester.tap(lamp('Sabah').first);
     await tester.pumpAndSettle();
     expect(tasks.calls.last, 'namaz 28 0 null');
   });
@@ -205,21 +297,62 @@ void main() {
     await pump(tester, const TasksTabPage(), program: _program);
     await openTask(tester, 'Risale-i Nur okuma');
 
-    // Dün (27.10) geçti: salt okunur.
-    expect(find.text('Bu gün geçti; değiştirilemez.'), findsOneWidget);
-    await tester.tap(find.text('Okudum (3 sayfa)').first);
+    // Dün (27.10) geçti: seçilemez, bugün açık kalır.
+    expect(find.byTooltip('Bu gün geçti; değiştirilemez.'), findsOneWidget);
+    await tester.tap(find.text('27.10 Salı'));
     await tester.pumpAndSettle();
-    expect(tasks.calls, isEmpty);
+    expect(find.text('Bugün kaç sayfa?'), findsOneWidget);
 
-    await tester.tap(find.text('Okudum (3 sayfa)').last);
+    await tester.tap(find.text('Okudum (3 sayfa)'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Kaydet'));
     await tester.pumpAndSettle();
     expect(tasks.calls, ['risale 28 0 3']);
 
-    await tester.enterText(find.byType(TextField).at(1), '10');
+    await tester.enterText(find.byType(TextField), '10');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
-
     expect(tasks.calls.last, 'risale 28 0 10');
+  });
+
+  testWidgets('kaydetmeden çıkınca sayfa kaydedilir, hedefte kutlanır', (
+    tester,
+  ) async {
+    medreses.medreses.add(_medrese(MemberRole.student));
+    await pump(tester, const TasksTabPage(), program: _program);
+    await openTask(tester, 'Risale-i Nur okuma');
+
+    await tester.ensureVisible(find.text('+10'));
+    await tester.pump();
+    await tester.tap(find.text('+10'));
+    await tester.tap(find.text('+10'));
+    await tester.tap(find.byTooltip('Bir sayfa ekle'));
+    await tester.pump();
+    await tester.pageBack();
+    await tester.pump();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Haftalık hedefin tamam'), findsWidgets);
+    await tester.pumpAndSettle();
+    expect(tasks.calls, ['risale 28 0 21']);
+    // Sayfa kapandı, bugünde görev bitmiş görünür.
+    expect(find.text('Bugün 21 sayfa. Bu hafta 21 / 21'), findsOneWidget);
+  });
+
+  testWidgets('kaydedilemeyen sayfa çıkarken sorulur, silinmez', (
+    tester,
+  ) async {
+    medreses.medreses.add(_medrese(MemberRole.student));
+    await pump(tester, const TasksTabPage(), program: _program, failing: true);
+    await openTask(tester, 'Risale-i Nur okuma');
+    await tester.tap(find.text('+5'));
+    await tester.pump();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Kaydedilemedi'), findsOneWidget);
+    await tester.tap(find.text('Vazgeç'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(TextField, '5'), findsOneWidget);
   });
 
   testWidgets('hoca öğrencinin geçmiş gününü düzeltir', (tester) async {
@@ -240,8 +373,12 @@ void main() {
     await tester.pumpAndSettle();
     await openTask(tester, 'Risale-i Nur okuma');
 
-    expect(find.text('Bu gün geçti; değiştirilemez.'), findsNothing);
-    await tester.tap(find.text('Okudum (3 sayfa)').first);
+    expect(find.byTooltip('Bu gün geçti; değiştirilemez.'), findsNothing);
+    await tester.tap(find.text('27.10 Salı'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Okudum (3 sayfa)'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Kaydet'));
     await tester.pumpAndSettle();
     expect(tasks.calls, ['risale 27 0 3']);
     expect(tasks.entryList.single.studentId, 's1');
@@ -256,9 +393,11 @@ void main() {
     await openTask(tester, 'Cevşen okuma');
 
     expect(find.text('Bu hafta kaç kez bitirdin?'), findsOneWidget);
-    expect(find.byType(ChoiceChip), findsNWidgets(3));
+    expect(find.byType(Kandil), findsNWidgets(3));
     await tester.tap(find.text('2 kez'));
     await tester.pumpAndSettle();
+    expect(isLit(tester, '1 kez'), isTrue);
+    expect(isLit(tester, '3 kez'), isFalse);
     // Dönemin ilk gününe (27.10) yazılır.
     expect(tasks.calls, ['cevsen 27 0 2']);
 
@@ -267,15 +406,14 @@ void main() {
     expect(find.text('Bu hafta yapıldı'), findsOneWidget);
   });
 
-  testWidgets('öğrenci uyum kartını görür ama işaretleyemez', (tester) async {
+  testWidgets('öğrenci uyum görevini görür ama işaretleyemez', (tester) async {
     medreses.medreses.add(_medrese(MemberRole.student));
     await pump(tester, const TasksTabPage(), program: _program);
     expect(find.text('Hocan değerlendirir'), findsOneWidget);
     await openTask(tester, 'Uyum');
 
     expect(find.textContaining('Bu puanı hocan verir'), findsOneWidget);
-    expect(find.byType(Card), findsNothing);
-    expect(find.byType(ChoiceChip), findsNothing);
+    expect(find.byType(Kandil), findsNothing);
     expect(find.byType(TextField), findsNothing);
   });
 
@@ -311,7 +449,7 @@ void main() {
       scores: [score('u1', 'Ben', 88.5714)],
     );
 
-    await openTask(tester, 'Haftalık puanın hazır!');
+    await openTask(tester, 'Haftalık puanın hazır');
     expect(find.text('Açmak için 3 kez dokun'), findsOneWidget);
     for (var i = 0; i < 3; i++) {
       await tester.tap(find.byType(StarView));
@@ -326,7 +464,7 @@ void main() {
 
     await tester.pageBack();
     await tester.pumpAndSettle();
-    expect(find.text('Haftalık puanın hazır!'), findsNothing);
+    expect(find.text('Haftalık puanın hazır'), findsNothing);
   });
 
   testWidgets('sandıkta hocanın uyum puanı ve notu gösterilir', (tester) async {
@@ -347,7 +485,7 @@ void main() {
       note: 'Bu hafta çok gayretliydin.',
     );
 
-    await openTask(tester, 'Haftalık puanın hazır!');
+    await openTask(tester, 'Haftalık puanın hazır');
     for (var i = 0; i < 3; i++) {
       await tester.tap(find.byType(StarView));
       await tester.pumpAndSettle();
@@ -370,7 +508,7 @@ void main() {
       program: chestProgram,
       scores: [score('u1', 'Ben', 88.5714, opened: true)],
     );
-    expect(find.text('Haftalık puanın hazır!'), findsNothing);
+    expect(find.text('Haftalık puanın hazır'), findsNothing);
 
     // Dönemin ortası (27.10 başlangıçlı programda 28.10).
     await pump(
@@ -379,7 +517,7 @@ void main() {
       program: _program,
       scores: [score('u1', 'Ben', 88.5714)],
     );
-    expect(find.text('Haftalık puanın hazır!'), findsNothing);
+    expect(find.text('Haftalık puanın hazır'), findsNothing);
   });
 
   testWidgets('sıralama dönem seçilerek görülür', (tester) async {
@@ -392,11 +530,12 @@ void main() {
         score('u1', 'Ben', 100, day: 14),
       ],
     );
-    final names = tester
-        .widgetList<ListTile>(find.byType(ListTile))
-        .map((t) => (t.title! as Text).data)
-        .toList();
-    expect(names, ['Veli', 'Ben (sen)']);
+    // İki kişi: birinci sağda ve daha yüksekte, ikinci solda.
+    final first = tester.getTopLeft(find.text('Veli'));
+    final second = tester.getTopLeft(find.text('Ben (sen)'));
+    expect(first.dx, greaterThan(second.dx));
+    expect(first.dy, lessThan(second.dy));
+    expect(find.text('3'), findsNothing);
     expect(find.text('88,57 puan'), findsOneWidget);
 
     await tester.ensureVisible(find.text('14.10 – 20.10'));
@@ -405,6 +544,26 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('100 puan'), findsOneWidget);
     expect(find.text('Veli'), findsNothing);
+  });
+
+  testWidgets('dördüncü ve sonrası sıra numarasıyla listelenir', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      RankingPage(medrese: _medrese(MemberRole.student)),
+      scores: [
+        for (final (i, name) in ['Ali', 'Veli', 'Can', 'Ece'].indexed)
+          score('s$i', name, 100 - i),
+        score('u1', 'Ben', 90),
+      ],
+    );
+    final names = tester
+        .widgetList<ListTile>(find.byType(ListTile))
+        .map((t) => (t.title! as Text).data)
+        .toList();
+    expect(names, ['Ece', 'Ben (sen)']);
+    expect(find.text('5'), findsOneWidget);
   });
 
   testWidgets('geçmişte açılmayan sandık belirtilir', (tester) async {

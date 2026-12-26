@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:e_medrese/data/repositories/settings_repository.dart';
+import 'package:e_medrese/presentation/widgets/panel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -21,15 +22,22 @@ class ThemePage extends ConsumerWidget {
             unawaited(ref.read(settingsProvider.notifier).setThemeMode(m));
           }
         },
-        child: const Column(
-          children: [
-            RadioListTile(
-              value: ThemeMode.system,
-              title: Text('Telefona uy'),
-              subtitle: Text('Telefon koyu temadaysa uygulama da koyu olur.'),
+        child: ListView(
+          padding: const EdgeInsets.only(top: 8),
+          children: const [
+            Panel(
+              children: [
+                RadioListTile(
+                  value: ThemeMode.system,
+                  title: Text('Telefona uy'),
+                  subtitle: Text(
+                    'Telefon koyu temadaysa uygulama da koyu olur.',
+                  ),
+                ),
+                RadioListTile(value: ThemeMode.light, title: Text('Açık')),
+                RadioListTile(value: ThemeMode.dark, title: Text('Koyu')),
+              ],
             ),
-            RadioListTile(value: ThemeMode.light, title: Text('Açık')),
-            RadioListTile(value: ThemeMode.dark, title: Text('Koyu')),
           ],
         ),
       ),

@@ -1,4 +1,5 @@
 import 'package:e_medrese/core/core.dart';
+import 'package:e_medrese/core/theme/app_theme.dart';
 import 'package:e_medrese/data/repositories/course_repository.dart';
 import 'package:e_medrese/domain/entities/course.dart';
 import 'package:e_medrese/presentation/features/courses/certificate_page.dart';
@@ -7,6 +8,8 @@ import 'package:e_medrese/presentation/features/courses/course_cover.dart';
 import 'package:e_medrese/presentation/features/courses/course_reviews_page.dart';
 import 'package:e_medrese/presentation/features/courses/icazet_page.dart';
 import 'package:e_medrese/presentation/features/courses/lesson_page.dart';
+import 'package:e_medrese/presentation/features/courses/online_medrese_page.dart';
+import 'package:e_medrese/presentation/widgets/kandil.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -80,7 +83,6 @@ class CoursePage extends ConsumerWidget {
         slivers: [
           SliverAppBar(
             pinned: true,
-            expandedHeight: MediaQuery.sizeOf(context).width * 9 / 16,
             actions: [
               if (saved case final saved?)
                 IconButton(
@@ -91,46 +93,25 @@ class CoursePage extends ConsumerWidget {
                   onPressed: () => _setSaved(context, ref, saved: !saved),
                 ),
             ],
-            flexibleSpace: FlexibleSpaceBar(
-              background: Stack(
-                fit: StackFit.expand,
-                children: [
-                  CourseCover(url: course.cover, radius: 0),
-                  const DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.center,
-                        colors: [Colors.black54, Colors.transparent],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
           ),
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
             sliver: SliverList.list(
               children: [
+                CourseCover(url: course.cover, radius: AppRadius.panel),
+                const SizedBox(height: 20),
+                Text(course.title, style: theme.textTheme.headlineMedium),
+                const SizedBox(height: 6),
                 Text(
-                  upperTr(
-                    [
-                      course.category.label,
-                      if (course.level case final l?) l.label,
-                    ].join(' · '),
-                  ),
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: theme.colorScheme.primary,
-                    letterSpacing: 1.2,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  course.title,
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
+                  [
+                    course.category.label,
+                    if (course.level case final l?) l.label,
+                    '${course.lessons.length} ders',
+                    if (course.durationSeconds > 0)
+                      formatLength(course.durationSeconds),
+                  ].join(', '),
+                  style: theme.textTheme.bodyLarge?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
                 if (course.teacher.isNotEmpty) ...[
@@ -149,15 +130,17 @@ class CoursePage extends ConsumerWidget {
                 ],
                 const SizedBox(height: 8),
                 _RatingRow(summary: summary),
-                const SizedBox(height: 8),
-                _Stats(summary: summary),
+                if (summary.started && !summary.finished) ...[
+                  const SizedBox(height: 8),
+                  CourseProgressLine(progress: summary),
+                ],
                 if (summary.finished) ...[
                   const SizedBox(height: 16),
                   Card(
                     margin: EdgeInsets.zero,
                     color: theme.colorScheme.primaryContainer,
                     child: ListTile(
-                      leading: const Icon(Icons.emoji_events_outlined),
+                      leading: const Kandil(lit: true, size: 26),
                       title: const Text('Kursu bitirdin'),
                       subtitle: const Text('Tamamlama belgeni gör'),
                       trailing: const Icon(Icons.chevron_right),
@@ -178,9 +161,7 @@ class CoursePage extends ConsumerWidget {
                   const SizedBox(height: 24),
                   Text(
                     'Bu kursta öğreneceklerin',
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: theme.textTheme.titleLarge,
                   ),
                   const SizedBox(height: 8),
                   for (final o in course.outcomeList)
@@ -210,12 +191,7 @@ class CoursePage extends ConsumerWidget {
                   Text(course.subtitle, style: theme.textTheme.bodyLarge),
                 ],
                 const SizedBox(height: 24),
-                Text(
-                  'Dersler',
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
+                Text('Dersler', style: theme.textTheme.titleLarge),
               ],
             ),
           ),
@@ -231,12 +207,11 @@ class CoursePage extends ConsumerWidget {
                 children: [
                   if (newSection)
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                      padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
                       child: Text(
                         lesson.section,
                         style: theme.textTheme.titleSmall?.copyWith(
                           color: theme.colorScheme.primary,
-                          fontWeight: FontWeight.bold,
                         ),
                       ),
                     ),
@@ -279,59 +254,7 @@ class CoursePage extends ConsumerWidget {
   }
 }
 
-class _Stats extends StatelessWidget {
-  const _Stats({required this.summary});
-
-  final CourseProgress summary;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final course = summary.course;
-    Widget stat(IconData icon, String value, String label) => Expanded(
-      child: Column(
-        children: [
-          Icon(icon, color: theme.colorScheme.primary),
-          const SizedBox(height: 4),
-          Text(
-            value,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          Text(label, style: theme.textTheme.bodySmall),
-        ],
-      ),
-    );
-    return Card(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 16),
-        child: Row(
-          children: [
-            stat(
-              Icons.video_library_outlined,
-              '${course.lessons.length}',
-              'ders',
-            ),
-            if (course.durationSeconds > 0)
-              stat(
-                Icons.schedule,
-                formatLength(course.durationSeconds),
-                'toplam',
-              ),
-            stat(
-              summary.finished ? Icons.verified : Icons.trending_up,
-              '%${(summary.fraction * 100).round()}',
-              'tamamlandı',
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
+/// Ders satırı; bitirilen dersin kandili yanar.
 class _LessonTile extends StatelessWidget {
   const _LessonTile({
     required this.number,
@@ -354,57 +277,25 @@ class _LessonTile extends StatelessWidget {
     final done = progress?.completed ?? false;
     final watched = progress?.watchedSeconds ?? 0;
     final partial = !done && lesson.durationSeconds > 0 && watched > 0
-        ? (watched / lesson.durationSeconds).clamp(0.0, 1.0)
+        ? (watched / lesson.durationSeconds * 100).round().clamp(1, 99)
         : null;
     return ListTile(
       onTap: onTap,
-      selected: isNext,
-      selectedTileColor: scheme.primaryContainer.withValues(alpha: 0.4),
-      leading: SizedBox.square(
-        dimension: 40,
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            if (partial != null)
-              CircularProgressIndicator(
-                value: partial,
-                strokeWidth: 3,
-                backgroundColor: scheme.surfaceContainerHighest,
-              ),
-            CircleAvatar(
-              radius: partial == null ? 20 : 15,
-              backgroundColor: done
-                  ? scheme.primary
-                  : isNext
-                  ? scheme.primaryContainer
-                  : scheme.surfaceContainerHighest,
-              child: done
-                  ? Icon(Icons.check, color: scheme.onPrimary, size: 20)
-                  : isNext
-                  ? Icon(Icons.play_arrow_rounded, color: scheme.primary)
-                  : Text(
-                      '$number',
-                      style: theme.textTheme.labelLarge?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-            ),
-          ],
-        ),
-      ),
-      title: Text(
-        lesson.title,
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(fontWeight: isNext ? FontWeight.bold : null),
-      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
+      tileColor: isNext ? scheme.primaryContainer : null,
+      leading: Kandil(lit: done, size: 26),
+      trailing: isNext
+          ? Icon(Icons.play_circle_fill, size: 32, color: scheme.primary)
+          : null,
+      title: Text(lesson.title, maxLines: 2, overflow: TextOverflow.ellipsis),
       subtitle: Text(
         [
           'Ders $number',
           if (lesson.durationSeconds > 0) formatLength(lesson.durationSeconds),
           if (lesson.questions.isNotEmpty) '${lesson.questions.length} soru',
           if (done) 'Tamamlandı',
-        ].join(' · '),
+          if (partial != null) '%$partial izledin',
+        ].join(', '),
       ),
     );
   }
@@ -427,15 +318,13 @@ class _RatingRow extends ConsumerWidget {
       borderRadius: BorderRadius.circular(8),
       onTap: () => context.push(CourseReviewsPage(progress: summary)),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
+        padding: const EdgeInsets.symmetric(vertical: 13),
         child: Row(
           children: [
             if (rating != null) ...[
               Text(
                 rating.average.toStringAsFixed(1),
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+                style: theme.textTheme.titleMedium,
               ),
               const SizedBox(width: 6),
               RatingStars(rating: rating.average, size: 18),

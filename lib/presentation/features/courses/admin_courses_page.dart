@@ -37,8 +37,8 @@ class AdminCoursesPage extends ConsumerWidget {
         ),
         title: Text(course.title, maxLines: 2, overflow: TextOverflow.ellipsis),
         subtitle: Text(
-          '${course.published ? 'Yayında' : 'Taslak'} · '
-          '${course.lessons.length} ders · ${course.category.label}',
+          '${course.published ? 'Yayında' : 'Taslak'}, '
+          '${course.lessons.length} ders, ${course.category.label}',
         ),
         trailing: const Icon(Icons.chevron_right),
         onTap: () => context.push(AdminLessonsPage(courseId: course.id)),

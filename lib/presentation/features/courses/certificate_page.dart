@@ -1,5 +1,7 @@
 import 'package:e_medrese/core/core.dart';
+import 'package:e_medrese/core/theme/app_theme.dart';
 import 'package:e_medrese/domain/entities/course.dart';
+import 'package:e_medrese/presentation/widgets/kandil.dart';
 import 'package:e_medrese/presentation/widgets/user_avatar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -36,42 +38,31 @@ class CertificatePage extends ConsumerWidget {
     final title = icazet == null ? 'Tamamlama belgesi' : 'İcazet';
     final duration = course.durationSeconds;
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: AppBar(title: Text(icazet == null ? 'Belgen' : 'İcazetin')),
       body: ListView(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: scheme.surfaceContainerLow,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: scheme.primary, width: 2),
-            ),
+          CustomPaint(
+            painter: _FramePainter(scheme.surfaceContainerLow),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+              padding: const EdgeInsets.fromLTRB(28, 40, 28, 36),
               child: Column(
                 children: [
-                  Icon(
-                    Icons.workspace_premium,
-                    size: 64,
-                    color: scheme.primary,
-                  ),
-                  const SizedBox(height: 12),
+                  // Kemerin tepesinden sarkan kandil.
+                  const Kandil(lit: true, size: 56),
+                  const SizedBox(height: 16),
                   Text(
-                    upperTr(title),
+                    title,
                     textAlign: TextAlign.center,
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      letterSpacing: icazet == null ? 3 : 6,
-                      fontWeight: FontWeight.bold,
-                      color: scheme.primary,
+                    style: theme.textTheme.headlineMedium?.copyWith(
+                      color: scheme.tertiary,
                     ),
                   ),
                   const SizedBox(height: 24),
                   Text(
                     displayName(name),
                     textAlign: TextAlign.center,
-                    style: theme.textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: theme.textTheme.headlineSmall,
                   ),
                   const SizedBox(height: 12),
                   Text("Online Medrese'deki", style: theme.textTheme.bodyLarge),
@@ -79,9 +70,7 @@ class CertificatePage extends ConsumerWidget {
                   Text(
                     course.title,
                     textAlign: TextAlign.center,
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: theme.textTheme.titleLarge,
                   ),
                   const SizedBox(height: 4),
                   Text(
@@ -92,7 +81,7 @@ class CertificatePage extends ConsumerWidget {
                     style: theme.textTheme.bodyLarge,
                   ),
                   const SizedBox(height: 24),
-                  const Divider(),
+                  const Divider(color: Cini.altin),
                   const SizedBox(height: 12),
                   Wrap(
                     alignment: WrapAlignment.center,
@@ -138,6 +127,57 @@ class CertificatePage extends ConsumerWidget {
   }
 }
 
+/// Belgenin çerçevesi: tepesi sivri kemer, içinde ikinci ince altın çizgi.
+class _FramePainter extends CustomPainter {
+  _FramePainter(this.fill);
+
+  final Color fill;
+
+  Path _arch(Rect r) {
+    // Kemer genişliğe göre; belge uzadıkça tepe sivrilmesin.
+    final spring = r.top + r.width * 0.3;
+    final half = r.width / 2;
+    return Path()
+      ..moveTo(r.center.dx, r.top)
+      ..cubicTo(
+        r.center.dx + half * 0.4,
+        r.top + r.width * 0.09,
+        r.right,
+        r.top + r.width * 0.1,
+        r.right,
+        spring,
+      )
+      ..lineTo(r.right, r.bottom)
+      ..lineTo(r.left, r.bottom)
+      ..lineTo(r.left, spring)
+      ..cubicTo(
+        r.left,
+        r.top + r.width * 0.1,
+        r.center.dx - half * 0.4,
+        r.top + r.width * 0.09,
+        r.center.dx,
+        r.top,
+      )
+      ..close();
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final outer = (Offset.zero & size).deflate(1.5);
+    final line = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeJoin = StrokeJoin.round
+      ..color = Cini.altin;
+    canvas
+      ..drawPath(_arch(outer), Paint()..color = fill)
+      ..drawPath(_arch(outer), line..strokeWidth = 3)
+      ..drawPath(_arch(outer.deflate(9)), line..strokeWidth = 1);
+  }
+
+  @override
+  bool shouldRepaint(_FramePainter old) => old.fill != fill;
+}
+
 class _Info extends StatelessWidget {
   const _Info({required this.label, required this.value});
 
@@ -149,12 +189,11 @@ class _Info extends StatelessWidget {
     final theme = Theme.of(context);
     return Column(
       children: [
-        Text(label, style: theme.textTheme.labelMedium),
+        Text(label, style: theme.textTheme.bodyMedium),
         Text(
           value,
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
+          textAlign: TextAlign.center,
+          style: theme.textTheme.titleMedium,
         ),
       ],
     );

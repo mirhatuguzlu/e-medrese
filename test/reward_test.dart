@@ -162,6 +162,7 @@ void main() {
           ),
           taskRepositoryProvider.overrideWithValue(tasks),
           todayProvider.overrideWithValue(DateTime.utc(2026, 10, 28)),
+          await prefsOverride(),
         ],
         child: MaterialApp(home: home),
       ),
@@ -203,13 +204,15 @@ void main() {
     expect(find.text('Hedef: Kitap'), findsOneWidget);
     expect(
       find.text(
-        '0 / 1000 puan · bitiş 23.11\n'
+        '0 / 1000 puan, bitiş 23.11\n'
         '1000 puan kaldı, 4 hafta: haftada en az 250 puan.',
       ),
       findsOneWidget,
     );
     // Kart kapalı başlar; görev kartları ekranda kalır.
     expect(find.text('Her gün 5 vakit'), findsNothing);
+    await tester.ensureVisible(find.text('Hedef: Kitap'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Hedef: Kitap'));
     await tester.pumpAndSettle();
 

@@ -246,7 +246,7 @@ void main() {
       await tester.pump();
       await tester.tap(find.text('Kontrol et'));
       await tester.pumpAndSettle();
-      expect(find.text('Doğru!'), findsOneWidget);
+      expect(find.text('Doğru bildin'), findsOneWidget);
       expect(repo.calls, ['answer q1 0']);
 
       await tester.tap(find.text('Sonucu gör'));
@@ -374,7 +374,7 @@ void main() {
         ),
       );
       expect(find.text('Soru: abdest?'), findsOneWidget);
-      expect(find.text('Ders 2 · 07.11.2026 09:00'), findsOneWidget);
+      expect(find.text('Ders 2, 07.11.2026 09:00'), findsOneWidget);
       await tester.tap(find.text('Soru: abdest?'));
       await tester.pumpAndSettle();
       expect(find.text('Ders tartışması'), findsOneWidget);
@@ -405,19 +405,16 @@ void main() {
           ),
         ]);
       await pump(tester, const CoursePage(courseId: 'c1'));
-      expect(find.text('AKAİD · BAŞLANGIÇ'), findsOneWidget);
+      expect(find.text('Akaid, Başlangıç, 2 ders, 20 dk'), findsOneWidget);
       expect(find.text('Amentüyü açıklarsın'), findsOneWidget);
       expect(find.text('Şirki tanırsın'), findsOneWidget);
       expect(find.text('2 değerlendirme'), findsOneWidget);
-      expect(find.text('Ders 1 · 10 dk · 2 soru · Tamamlandı'), findsOneWidget);
+      expect(find.text('Ders 1, 10 dk, 2 soru, Tamamlandı'), findsOneWidget);
 
       await tester.tap(find.text('2 değerlendirme'));
       await tester.pumpAndSettle();
       expect(find.text('Bir öğrenci'), findsNWidgets(2));
-      expect(
-        find.text('2 değerlendirme · isimler gösterilmez'),
-        findsOneWidget,
-      );
+      expect(find.text('2 değerlendirme, isimler gösterilmez'), findsOneWidget);
       await tester.tap(find.byTooltip('Değerlendirmeyi şikayet et').first);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Hakaret ya da taciz'));
@@ -514,7 +511,7 @@ void main() {
       expect(find.text('"Tebrikler"'), findsOneWidget);
       await tester.tap(find.text('İcazetini gör'));
       await tester.pumpAndSettle();
-      expect(find.text('İCAZET'), findsOneWidget);
+      expect(find.text('İcazet'), findsOneWidget);
       expect(find.text('Hoca Ali'), findsOneWidget);
       expect(find.text('Nur Medresesi'), findsOneWidget);
       expect(find.text('07.11.2026'), findsOneWidget);
@@ -578,7 +575,7 @@ void main() {
       await tester.tap(find.byTooltip('İcazet istekleri'));
       await tester.pumpAndSettle();
       expect(
-        find.text('Temel Akaid · bekliyor · 07.11.2026 09:00'),
+        find.text('Temel Akaid\nBekliyor, 07.11.2026 09:00'),
         findsOneWidget,
       );
       await tester.tap(find.text('Ayşe'));
@@ -626,7 +623,8 @@ void main() {
         tester.getTopLeft(find.text('Temel Akaid')).dy,
         lessThan(tester.getTopLeft(find.text('Siyer-i Nebi')).dy),
       );
-      expect(find.text('20 dk'), findsOneWidget);
+      expect(find.text('2 ders bitirdin'), findsOneWidget);
+      expect(find.text('Toplam 20 dk izledin.'), findsOneWidget);
     });
 
     testWidgets('kurslarım boşsa yönlendirir', (tester) async {
@@ -733,9 +731,7 @@ void main() {
       expect(repo.calls, isEmpty);
     });
 
-    testWidgets('yönetici derse PDF seçmeden kaynak ekleyemez', (
-      tester,
-    ) async {
+    testWidgets('yönetici derse PDF seçmeden kaynak ekleyemez', (tester) async {
       repo.admin = true;
       await pump(
         tester,

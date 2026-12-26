@@ -1,10 +1,15 @@
 import 'package:e_medrese/core/core.dart';
+import 'package:e_medrese/core/theme/app_theme.dart';
 import 'package:e_medrese/data/repositories/feed_repository.dart';
 import 'package:e_medrese/data/repositories/medrese_repository.dart';
+import 'package:e_medrese/data/repositories/teacher_rank_repository.dart';
 import 'package:e_medrese/domain/entities/medrese.dart';
 import 'package:e_medrese/domain/entities/member.dart';
+import 'package:e_medrese/presentation/features/teacher/student_insight_page.dart';
 import 'package:e_medrese/presentation/widgets/confirm_dialog.dart';
 import 'package:e_medrese/presentation/widgets/loading_button.dart';
+import 'package:e_medrese/presentation/widgets/panel.dart';
+import 'package:e_medrese/presentation/widgets/rank_label.dart';
 import 'package:e_medrese/presentation/widgets/user_avatar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -58,7 +63,9 @@ class _MemberPageState extends ConsumerState<MemberPage> {
 
     switch (result) {
       case Ok():
-        ref.invalidate(membersProvider(widget.medrese.id));
+        ref
+          ..invalidate(membersProvider(widget.medrese.id))
+          ..invalidate(teacherRanksProvider(widget.medrese.id));
         Navigator.of(context).pop();
         context.showMessage('$name artık ${role.label.toLowerCase()}.');
       case Err(:final error):
@@ -113,7 +120,7 @@ class _MemberPageState extends ConsumerState<MemberPage> {
     return Scaffold(
       appBar: AppBar(title: const Text('Üye')),
       body: ListView(
-        padding: const EdgeInsets.symmetric(vertical: 32),
+        padding: const EdgeInsets.symmetric(vertical: 24),
         children: [
           Center(
             child: ProfilePhoto(
@@ -123,35 +130,58 @@ class _MemberPageState extends ConsumerState<MemberPage> {
             ),
           ),
           const SizedBox(height: 16),
-          Text(
-            displayName(m.name),
-            textAlign: TextAlign.center,
-            style: theme.textTheme.titleLarge,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Text(
+              displayName(m.name),
+              textAlign: TextAlign.center,
+              style: theme.textTheme.headlineSmall,
+            ),
           ),
-          Text(
-            m.role.label,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodyMedium,
+          const SizedBox(height: 4),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 10,
+            children: [
+              Text(m.role.label, style: theme.textTheme.bodyLarge),
+              if (m.role.isStaff)
+                RankLabel(medreseId: widget.medrese.id, userId: m.userId),
+            ],
           ),
           const SizedBox(height: 24),
-          const Divider(height: 1),
-          ListTile(
-            leading: const Icon(Icons.event_outlined),
-            title: const Text('Katılma tarihi'),
-            trailing: Text(formatDateTime(m.joinedAt)),
-          ),
-          ListTile(
-            leading: const Icon(Icons.forum_outlined),
-            title: const Text('Paylaşım sayısı'),
-            trailing: Text(switch (postCount) {
-              AsyncData(value: Ok(:final value)) => '$value',
-              AsyncData(value: Err()) || AsyncError() => '-',
-              _ => '…',
-            }),
+          if (widget.medrese.myRole.isStaff && !m.role.isStaff)
+            Panel(
+              children: [
+                NavRow(
+                  icon: Icons.psychology,
+                  color: Cini.zumrut,
+                  title: 'Onu tanı',
+                  subtitle: 'Alışkanlıkları, cümle cümle',
+                  page: StudentInsightPage(medrese: widget.medrese, student: m),
+                ),
+              ],
+            ),
+          Panel(
+            children: [
+              ListTile(
+                leading: const ArchIcon(icon: Icons.event, color: Cini.firuze),
+                title: const Text('Katılma tarihi'),
+                subtitle: Text(formatDateTime(m.joinedAt)),
+              ),
+              ListTile(
+                leading: const ArchIcon(icon: Icons.forum, color: Cini.firuze),
+                title: const Text('Paylaşım sayısı'),
+                subtitle: Text(switch (postCount) {
+                  AsyncData(value: Ok(:final value)) => '$value',
+                  AsyncData(value: Err()) || AsyncError() => '-',
+                  _ => '…',
+                }),
+              ),
+            ],
           ),
           if (canChangeRole)
             Padding(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
               child: LoadingButton(
                 label: m.role == MemberRole.student
                     ? 'Hocalığa yükselt'
@@ -162,7 +192,7 @@ class _MemberPageState extends ConsumerState<MemberPage> {
             ),
           if (canChangeRole)
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               child: OutlinedButton(
                 onPressed: _loading ? null : _makeOwner,
                 child: const Text('Kurucu yap'),

@@ -57,8 +57,15 @@ class _CreateMedresePageState extends ConsumerState<CreateMedresePage> {
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
           children: [
+            Text(
+              'Medresene bir isim ver',
+              style: Theme.of(context).textTheme.headlineSmall,
+            ),
+            const SizedBox(height: 8),
+            const Text('Kurunca talebelerin için bir davet kodu alacaksın.'),
+            const SizedBox(height: 24),
             TextFormField(
               controller: _name,
               decoration: const InputDecoration(labelText: 'Medrese adı'),

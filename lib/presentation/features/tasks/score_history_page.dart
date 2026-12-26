@@ -42,7 +42,7 @@ class ScoreHistoryPage extends ConsumerWidget {
         title: Text(
           studentName == null
               ? 'Puan geçmişim'
-              : '${displayName(studentName!)} · geçmiş',
+              : '${displayName(studentName!)}, puan geçmişi',
         ),
       ),
       body: ResultListView<WeeklyScore>(
@@ -56,19 +56,57 @@ class ScoreHistoryPage extends ConsumerWidget {
         onRefresh: () => ref.refresh(weeklyScoresProvider(medrese.id).future),
         emptyIcon: Icons.history,
         emptyText: 'Henüz biten bir dönem yok.',
-        itemBuilder: (context, s) => ListTile(
-          title: Text(periodLabel(s.periodStart)),
-          subtitle: Text(
-            [
-              for (final t in tasks)
-                '${t.title}: ${formatPoints(s.details[t.id] ?? 0)}',
-              if (!s.opened) 'Sandık açılmadı, puan otomatik aktarıldı.',
-            ].join('\n'),
-          ),
-          isThreeLine: true,
-          trailing: Text(
-            '${formatPoints(s.total)} puan',
-            style: theme.textTheme.titleMedium,
+        separated: false,
+        itemBuilder: (context, s) => Card(
+          margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  periodLabel(s.periodStart),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                Text(
+                  '${formatPoints(s.total)} puan',
+                  style: theme.textTheme.headlineSmall,
+                ),
+                const SizedBox(height: 8),
+                for (final t in tasks)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 3),
+                    child: Row(
+                      children: [
+                        Icon(
+                          taskIcon(t.id),
+                          size: 18,
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(child: Text(t.title)),
+                        const SizedBox(width: 8),
+                        Text(
+                          formatPoints(s.details[t.id] ?? 0),
+                          style: theme.textTheme.titleSmall,
+                        ),
+                      ],
+                    ),
+                  ),
+                if (!s.opened)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(
+                      'Yıldız açılmadı, puan otomatik aktarıldı.',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ),

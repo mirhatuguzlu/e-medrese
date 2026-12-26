@@ -69,7 +69,7 @@ class CourseDiscussionsPage extends ConsumerWidget {
                       'Ders ${course.lessons.indexOf(lesson) + 1}',
                     if (c.seconds case final s?) formatClock(s),
                     formatDateTime(c.createdAt),
-                  ].join(' · '),
+                  ].join(', '),
                   style: theme.textTheme.bodySmall,
                 ),
               ],

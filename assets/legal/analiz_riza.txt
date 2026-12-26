@@ -1,0 +1,19 @@
+# Alışkanlık Analizi Açık Rıza Metni
+
+Hocan seni daha iyi tanısın ve sana daha iyi yardım etsin diye, çalışma alışkanlıklarından kısa cümleler çıkarabiliriz. Bu cümleler namaz, Kur'an, kitap ve ödev kayıtlarına da dayandığı için dini inancını gösterebilir. Bu yüzden 6698 sayılı KVKK'nın 6. maddesine göre özel nitelikli kişisel veridir ve yalnızca açık rızanla işlenir.
+
+Rıza verirsen:
+- Uygulamaya girdiğin gün ve saat dilimi kaydedilir. Dakika, konum ya da uygulamada neye baktığın kaydedilmez.
+- Bu kayıtlar, görev takibinde işaretlediklerin ve ödevlerinle birlikte son haftaların özetine çevrilir. Uygulama bu özetten "sabahları daha düzenli", "ödevini son güne bırakmaya meyilli" gibi cümleler kurar.
+- Bu cümleleri, rıza verdiğin sırada öğrencisi olduğun medreselerin kurucusu ve hocaları okur. Diğer öğrenciler görmez. Sonradan girdiğin bir medrese için rızan yeniden sorulur.
+- Cümleler uygulamada sana gösterilmez. Hakkında ne yazdığını öğrenmek istersen dev.mirhat@gmail.com adresine yazabilirsin; en geç 30 gün içinde ücretsiz yanıtlanır.
+- Cümleler otomatik kurulur ve yanılabilir. Puanını, sıralamanı ya da ödülünü değiştirmez. Sonuca itiraz edebilirsin.
+- Giriş kayıtları en çok 90 gün, İrlanda'daki sunucularda (Supabase) saklanır.
+
+Rıza vermek zorunlu değildir. Vermezsen görev takibi, ödevler ve diğer bölümler aynı şekilde çalışır; hocan yalnız izin vermediğini görür.
+
+Rızanı istediğin zaman Profil > Ayarlar > Alışkanlık analizi rızası sayfasından geri alabilirsin. Geri aldığında giriş kayıtların hemen silinir ve hocan artık bu cümleleri göremez. Görev takibi rızanı geri alırsan bu rıza da kalkar.
+
+18 yaşından küçüksen bu rızayı velinle birlikte, onun onayıyla vermelisin.
+
+Ayrıntılar için aydınlatma metnini okuyabilirsin.

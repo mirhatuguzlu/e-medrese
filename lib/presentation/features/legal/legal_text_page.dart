@@ -31,7 +31,8 @@ class LegalTextPage extends StatelessWidget {
   );
 }
 
-/// `# ` ile başlayan satırlar başlık, diğerleri paragraf olarak çizilir.
+/// `# ` ile başlayan satırlar başlık, `- ` ile başlayanlar madde, diğerleri
+/// paragraf olarak çizilir.
 class LegalText extends StatelessWidget {
   /// [asset] metni.
   const LegalText({required this.asset, super.key});
@@ -50,21 +51,37 @@ class LegalText extends StatelessWidget {
           return const Center(child: CircularProgressIndicator());
         }
         return ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
           children: [
             for (final line in text.split('\n'))
               if (line.startsWith('# '))
                 Padding(
-                  padding: const EdgeInsets.only(top: 16, bottom: 4),
+                  padding: const EdgeInsets.only(top: 20, bottom: 6),
                   child: Text(
                     line.substring(2),
-                    style: theme.textTheme.titleMedium,
+                    style: theme.textTheme.titleLarge,
+                  ),
+                )
+              else if (line.startsWith('- '))
+                Padding(
+                  padding: const EdgeInsets.only(left: 4, bottom: 8),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('•  ', style: theme.textTheme.bodyLarge),
+                      Expanded(
+                        child: Text(
+                          line.substring(2),
+                          style: theme.textTheme.bodyLarge,
+                        ),
+                      ),
+                    ],
                   ),
                 )
               else if (line.trim().isNotEmpty)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 6),
-                  child: Text(line, style: theme.textTheme.bodyMedium),
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Text(line, style: theme.textTheme.bodyLarge),
                 ),
           ],
         );

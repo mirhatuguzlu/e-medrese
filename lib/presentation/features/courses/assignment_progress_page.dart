@@ -126,7 +126,7 @@ class AssignmentProgressPage extends ConsumerWidget {
                           'henüz başlamadı',
                         if (s.answered > 0)
                           'sorular ${s.correct}/${s.answered} doğru',
-                      ].join(' · '),
+                      ].join(', '),
                       style: theme.textTheme.bodySmall,
                     ),
                   ],
@@ -152,12 +152,7 @@ class _Stat extends StatelessWidget {
     return Expanded(
       child: Column(
         children: [
-          Text(
-            value,
-            style: theme.textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
-          ),
+          Text(value, style: theme.textTheme.headlineSmall),
           Text(label, style: theme.textTheme.bodySmall),
         ],
       ),

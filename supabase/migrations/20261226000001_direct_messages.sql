@@ -13,6 +13,10 @@ on public.conversations (medrese_id, student_id, staff_id);
 
 alter table public.conversation_members add column last_read_at timestamptz;
 
+-- Bir sohbeti okumak başka sohbetin bildirimini okundu saymasın.
+alter table public.notifications
+  add column conversation_id uuid references public.conversations on delete cascade;
+
 create function public.open_direct_chat(m uuid, other uuid) returns uuid
 language plpgsql security definer set search_path = '' as $$
 declare
@@ -70,11 +74,8 @@ language sql security definer set search_path = '' as $$
   update public.conversation_members set last_read_at = now()
   where conversation_id = c and user_id = auth.uid();
   -- Okuyana sonraki mesaj için yeniden bildirim gitsin.
-  update public.notifications n set read_at = now()
-  from public.conversations x
-  where x.id = c and auth.uid() in (x.student_id, x.staff_id)
-    and n.user_id = auth.uid() and n.medrese_id = x.medrese_id
-    and n.kind = 'message' and n.read_at is null
+  update public.notifications set read_at = now()
+  where user_id = auth.uid() and conversation_id = c and read_at is null
 $$;
 
 -- Medresedeki sohbetlerim, son mesaja göre; boş sohbetler gelmez.
@@ -107,16 +108,16 @@ $$;
 create function public.notify_message() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
-  insert into public.notifications (user_id, medrese_id, kind, title, body)
+  insert into public.notifications (user_id, medrese_id, kind, title, body, conversation_id)
   select case when x.student_id = new.sender_id then x.staff_id else x.student_id end,
-    x.medrese_id, 'message', 'Yeni mesajın var', 'Okumak için dokun.'
+    x.medrese_id, 'message', 'Yeni mesajın var', 'Okumak için dokun.', x.id
   from public.conversations x
   where x.id = new.conversation_id and x.student_id is not null
     and not exists (
       select 1 from public.notifications n
       where n.user_id = case when x.student_id = new.sender_id
                              then x.staff_id else x.student_id end
-        and n.medrese_id = x.medrese_id and n.kind = 'message'
+        and n.conversation_id = x.id
         and n.read_at is null and n.created_at > now() - interval '10 minutes'
     );
   return null;
@@ -125,6 +126,11 @@ end $$;
 create trigger on_message_created
 after insert on public.messages
 for each row execute function public.notify_message();
+
+select cron.schedule(
+  'purge-reports', '35 0 * * *',
+  $$delete from public.reports where created_at < now() - interval '2 years'$$
+);
 
 -- Şikayet (5651) --------------------------------------------------------------
 

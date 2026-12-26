@@ -1,4 +1,5 @@
 import 'package:e_medrese/core/core.dart';
+import 'package:e_medrese/presentation/widgets/kandil.dart';
 import 'package:e_medrese/services/update_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -38,10 +39,12 @@ class _AboutPageState extends ConsumerState<AboutPage> {
       body: ListView(
         padding: const EdgeInsets.all(24),
         children: [
+          const Center(child: Kandil(lit: true, size: 72)),
+          const SizedBox(height: 16),
           Text(
             'e-Medrese',
             textAlign: TextAlign.center,
-            style: theme.textTheme.headlineSmall,
+            style: theme.textTheme.headlineMedium,
           ),
           Text(
             info == null ? '' : 'Sürüm ${info.version} (${info.buildNumber})',

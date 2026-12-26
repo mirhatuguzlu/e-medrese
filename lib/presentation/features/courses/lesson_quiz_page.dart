@@ -1,8 +1,11 @@
 import 'dart:async';
 
 import 'package:e_medrese/core/core.dart';
+import 'package:e_medrese/core/theme/app_theme.dart';
 import 'package:e_medrese/data/repositories/course_repository.dart';
 import 'package:e_medrese/domain/entities/course.dart';
+import 'package:e_medrese/presentation/widgets/celebration.dart';
+import 'package:e_medrese/presentation/widgets/kandil.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -56,11 +59,22 @@ class _LessonQuizPageState extends ConsumerState<LessonQuizPage> {
     ref.invalidate(questionResultsProvider);
   }
 
-  void _next() => setState(() {
-    _index++;
-    _choice = null;
-    _checked = false;
-  });
+  void _next() {
+    setState(() {
+      _index++;
+      _choice = null;
+      _checked = false;
+    });
+    if (_index == _questions.length && _correct == _questions.length) {
+      unawaited(
+        celebrate(
+          context,
+          title: 'Maşallah',
+          message: 'Bütün soruları doğru bildin.',
+        ),
+      );
+    }
+  }
 
   void _restart() => setState(() {
     _index = 0;
@@ -85,7 +99,7 @@ class _LessonQuizPageState extends ConsumerState<LessonQuizPage> {
     final total = _questions.length;
     final last = _index == total - 1;
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
       children: [
         ClipRRect(
           borderRadius: BorderRadius.circular(4),
@@ -100,16 +114,11 @@ class _LessonQuizPageState extends ConsumerState<LessonQuizPage> {
           style: theme.textTheme.labelLarge?.copyWith(color: scheme.primary),
         ),
         const SizedBox(height: 8),
-        Text(
-          q.question,
-          style: theme.textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
-        ),
+        Text(q.question, style: theme.textTheme.headlineSmall),
         const SizedBox(height: 16),
         for (var i = 0; i < q.options.length; i++)
           Padding(
-            padding: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.only(bottom: 10),
             child: _Option(
               label: String.fromCharCode(65 + i),
               text: q.options[i],
@@ -136,14 +145,24 @@ class _LessonQuizPageState extends ConsumerState<LessonQuizPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    _choice == q.answer
-                        ? 'Doğru!'
-                        : 'Doğru cevap: '
-                              '${String.fromCharCode(65 + q.answer)}',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                  Row(
+                    children: [
+                      Icon(
+                        _choice == q.answer
+                            ? Icons.check_circle
+                            : Icons.lightbulb_outline,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          _choice == q.answer
+                              ? 'Doğru bildin'
+                              : 'Doğru cevap: '
+                                    '${String.fromCharCode(65 + q.answer)}',
+                          style: theme.textTheme.titleMedium,
+                        ),
+                      ),
+                    ],
                   ),
                   if (q.explanation.isNotEmpty) ...[
                     const SizedBox(height: 4),
@@ -176,18 +195,23 @@ class _LessonQuizPageState extends ConsumerState<LessonQuizPage> {
     return ListView(
       padding: const EdgeInsets.all(24),
       children: [
-        Icon(
-          all ? Icons.emoji_events_outlined : Icons.fact_check_outlined,
-          size: 72,
-          color: theme.colorScheme.primary,
-        ),
         const SizedBox(height: 16),
+        ExcludeSemantics(
+          child: Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 14,
+            runSpacing: 14,
+            children: [
+              for (var i = 0; i < total; i++)
+                Kandil(lit: i < _correct, size: 36),
+            ],
+          ),
+        ),
+        const SizedBox(height: 24),
         Text(
           '$_correct / $total doğru',
           textAlign: TextAlign.center,
-          style: theme.textTheme.headlineMedium?.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
+          style: theme.textTheme.headlineMedium,
         ),
         const SizedBox(height: 8),
         Text(
@@ -201,7 +225,9 @@ class _LessonQuizPageState extends ConsumerState<LessonQuizPage> {
           'İlk cevapların kaydedilir; hocan verdiği kurslarda doğru sayını '
           'görür. Yeniden çözmek kaydı değiştirmez.',
           textAlign: TextAlign.center,
-          style: theme.textTheme.bodySmall,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
         ),
         const SizedBox(height: 24),
         OutlinedButton.icon(
@@ -238,7 +264,8 @@ class _Option extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final (border, fill, icon) = switch (state) {
       true => (scheme.primary, scheme.primaryContainer, Icons.check_circle),
       false => (scheme.error, scheme.errorContainer, Icons.cancel),
@@ -247,12 +274,12 @@ class _Option extends StatelessWidget {
         scheme.surfaceContainerHighest,
         null,
       ),
-      null => (scheme.outlineVariant, scheme.surface, null),
+      null => (scheme.outline, scheme.surfaceContainerLow, null),
     };
     return Material(
       color: fill,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.field),
         side: BorderSide(
           color: border,
           width: selected || state != null ? 2 : 1,
@@ -272,7 +299,21 @@ class _Option extends StatelessWidget {
                 child: Text(label, style: const TextStyle(fontSize: 13)),
               ),
               const SizedBox(width: 12),
-              Expanded(child: Text(text)),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(text, style: theme.textTheme.bodyLarge),
+                    if (state != null)
+                      Text(
+                        state! ? 'Doğru cevap' : 'Senin seçimin',
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          color: border,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
               if (icon != null) Icon(icon, color: border),
             ],
           ),

@@ -113,7 +113,7 @@ class MedreseCoursesPage extends ConsumerWidget {
         itemBuilder: (context, a) {
           final course = byId[a.courseId]!;
           return Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
             child: staff
                 ? _StaffTile(medrese: medrese, course: course, assignment: a)
                 : CourseCard(
@@ -153,7 +153,7 @@ class _StaffTile extends StatelessWidget {
           '${course.lessons.length} ders',
           if (assignment.dueOn != null)
             'son gün ${formatShortDate(assignment.dueOn!)}',
-        ].join(' · '),
+        ].join(', '),
       ),
       trailing: const Icon(Icons.insights_outlined),
       onTap: () => context.push(

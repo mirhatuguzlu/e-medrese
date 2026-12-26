@@ -16,6 +16,17 @@ import 'fakes.dart';
 void main() {
   group('ders tartışması', _lessonCommentTests);
 
+  test('gün başlığı: Bugün, Dün (yılbaşında da), tarih', () {
+    final today = DateTime(2027);
+    expect(dayHeading(today, today), 'Bugün');
+    expect(dayHeading(DateTime(2026, 12, 31), today), 'Dün');
+    expect(dayHeading(DateTime(2026, 12, 30), today), '30.12.2026');
+    expect(
+      dayHeading(DateTime(2027, 1, 5), DateTime(2027, 1, 9)),
+      '05.01 Salı',
+    );
+  });
+
   testWidgets('zil okunmamış sayısını gösterir, sayfa hepsini okundu yapar', (
     tester,
   ) async {
@@ -49,6 +60,9 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    // Zil her sekmenin üst çubuğunda; görünen sekmedeki bulunur.
+    await tester.tap(find.byTooltip('Dersler'));
+    await tester.pumpAndSettle();
     expect(find.text('1'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Bildirimler'));
@@ -57,11 +71,14 @@ void main() {
     expect(find.text('Yeni duyuru: Ders yok'), findsOneWidget);
     expect(notifications.calls, ['markAllRead']);
 
-    // Görev bildirimi Görev takibi sekmesine döndürür.
+    // Görev bildirimi Bugün sekmesine döndürür.
     await tester.tap(find.text('Görevler başladı'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Henüz bir medresen yok'), findsOneWidget);
-    expect(find.text('Görevler başladı'), findsNothing);
+    expect(find.byType(NotificationsPage), findsNothing);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MainShell)),
+    );
+    expect(container.read(mainTabProvider), MainTab.tasks);
   });
 
   testWidgets('telefondaki duyuru bildirimine dokununca duyurular açılır', (
@@ -190,6 +207,6 @@ void _lessonCommentTests() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Ders tartışması'), findsOneWidget);
-    expect(find.text('${testMedrese.name} · İman'), findsOneWidget);
+    expect(find.text('${testMedrese.name}, İman'), findsOneWidget);
   });
 }

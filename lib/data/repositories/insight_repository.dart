@@ -10,10 +10,11 @@ final insightRepositoryProvider = Provider<InsightRepository>(
   (ref) => InsightRepository(Supabase.instance.client),
 );
 
-/// Giriş yapan kullanıcı alışkanlık analizine açık rıza verdi mi.
-final insightConsentProvider = FutureProvider<Result<bool, AppFailure>>((ref) {
-  if (ref.watch(sessionProvider).valueOrNull == null) return const Ok(false);
-  return ref.watch(insightRepositoryProvider).hasConsent();
+/// Alışkanlık analizi rızası: 0 yok, 1 sonradan girilen bir medrese için
+/// eksik, 2 bütün medreselerinde açık.
+final insightConsentProvider = FutureProvider<Result<int, AppFailure>>((ref) {
+  if (ref.watch(sessionProvider).valueOrNull == null) return const Ok(0);
+  return ref.watch(insightRepositoryProvider).consentState();
 });
 
 /// Medresenin öğrencilerinin özetleri (öğrenci -> özet); rıza vermeyen
@@ -34,14 +35,9 @@ class InsightRepository {
 
   final SupabaseClient _client;
 
-  /// Kullanıcının rızası var mı.
-  Future<Result<bool, AppFailure>> hasConsent() => guardSupabase(() async {
-    final row = await _client
-        .from('insight_consents')
-        .select('user_id')
-        .maybeSingle();
-    return row != null;
-  });
+  /// Rızanın durumu (bkz. [insightConsentProvider]).
+  Future<Result<int, AppFailure>> consentState() =>
+      guardSupabase(() => _client.rpc<int>('insight_consent_state'));
 
   /// Rıza verir.
   Future<Result<void, AppFailure>> giveConsent() =>

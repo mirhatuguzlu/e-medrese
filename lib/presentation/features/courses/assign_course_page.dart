@@ -110,7 +110,7 @@ class _AssignCoursePageState extends ConsumerState<AssignCoursePage> {
                           contentPadding: EdgeInsets.zero,
                           secondary: SizedBox(
                             width: 88,
-                            child: CourseCover(url: c.cover, radius: 8),
+                            child: CourseCover(url: c.cover, radius: 10),
                           ),
                           title: Text(c.title),
                           subtitle: Text(
@@ -119,7 +119,7 @@ class _AssignCoursePageState extends ConsumerState<AssignCoursePage> {
                               '${c.lessons.length} ders',
                               if (c.durationSeconds > 0)
                                 formatLength(c.durationSeconds),
-                            ].join(' · '),
+                            ].join(', '),
                           ),
                         ),
                     ],

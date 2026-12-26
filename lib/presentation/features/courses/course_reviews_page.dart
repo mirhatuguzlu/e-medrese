@@ -1,4 +1,5 @@
 import 'package:e_medrese/core/core.dart';
+import 'package:e_medrese/core/theme/app_theme.dart';
 import 'package:e_medrese/data/repositories/course_repository.dart';
 import 'package:e_medrese/domain/entities/course.dart';
 import 'package:e_medrese/presentation/features/courses/course_consent_page.dart';
@@ -22,7 +23,6 @@ class RatingStars extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const color = Color(0xFFF5A623);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -34,7 +34,7 @@ class RatingStars extends StatelessWidget {
                 ? Icons.star_half_rounded
                 : Icons.star_outline_rounded,
             size: size,
-            color: color,
+            color: Cini.altin,
           ),
       ],
     );
@@ -126,9 +126,7 @@ class CourseReviewsPage extends ConsumerWidget {
               children: [
                 Text(
                   average.toStringAsFixed(1),
-                  style: theme.textTheme.displaySmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: theme.textTheme.displaySmall,
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -137,7 +135,7 @@ class CourseReviewsPage extends ConsumerWidget {
                     children: [
                       RatingStars(rating: average, size: 22),
                       Text(
-                        '${list.length} değerlendirme · isimler gösterilmez',
+                        '${list.length} değerlendirme, isimler gösterilmez',
                         style: theme.textTheme.bodySmall,
                       ),
                     ],

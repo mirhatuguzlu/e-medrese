@@ -49,6 +49,7 @@ class _StarViewState extends State<StarView>
   void didUpdateWidget(StarView old) {
     super.didUpdateWidget(old);
     if (widget.open && !old.open) {
+      if (MediaQuery.disableAnimationsOf(context)) _c.duration = Duration.zero;
       unawaited(_c.forward().then((_) => widget.onOpened?.call()));
     }
   }
@@ -62,6 +63,7 @@ class _StarViewState extends State<StarView>
   @override
   Widget build(BuildContext context) {
     final taps = widget.taps;
+    final still = MediaQuery.disableAnimationsOf(context);
     return AnimatedBuilder(
           animation: _c,
           builder: (context, _) {
@@ -117,9 +119,9 @@ class _StarViewState extends State<StarView>
         .shake(
           hz: 5 + 2.0 * taps,
           rotation: 0.03 + 0.02 * taps,
-          duration: 400.ms,
+          duration: still ? Duration.zero : 400.ms,
         )
-        .scaleXY(begin: 0.92, end: 1, duration: 200.ms);
+        .scaleXY(begin: 0.92, end: 1, duration: still ? Duration.zero : 200.ms);
   }
 }
 

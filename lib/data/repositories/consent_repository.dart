@@ -9,11 +9,21 @@ final consentRepositoryProvider = Provider<ConsentRepository>(
   (ref) => ConsentRepository(Supabase.instance.client),
 );
 
-/// Giriş yapan kullanıcı görev takibine açık rıza verdi mi.
-final taskConsentProvider = FutureProvider<Result<bool, AppFailure>>((ref) {
-  if (ref.watch(sessionProvider).valueOrNull == null) return const Ok(false);
-  return ref.watch(consentRepositoryProvider).hasTaskConsent();
+/// Kullanıcının rıza verdiği metin sürümü; rızası yoksa 0.
+final taskConsentVersionProvider = FutureProvider<Result<int, AppFailure>>((
+  ref,
+) {
+  if (ref.watch(sessionProvider).valueOrNull == null) return const Ok(0);
+  return ref.watch(consentRepositoryProvider).taskConsentVersion();
 });
+
+/// Giriş yapan kullanıcı görev takibinin güncel metnine açık rıza verdi mi.
+final taskConsentProvider = FutureProvider<Result<bool, AppFailure>>(
+  (ref) async => switch (await ref.watch(taskConsentVersionProvider.future)) {
+    Ok(:final value) => Ok(value >= ConsentRepository.consentVersion),
+    Err(:final error) => Err(error),
+  },
+);
 
 /// Görev takibi açık rızası (KVKK m.6). Rıza yoksa sunucu girdi yazdırmaz.
 class ConsentRepository {
@@ -26,15 +36,15 @@ class ConsentRepository {
   /// rıza verenlere bir kez yeniden sorulur.
   static const consentVersion = 2;
 
-  /// Kullanıcının güncel metne rızası var mı.
-  Future<Result<bool, AppFailure>> hasTaskConsent() => guardSupabase(() async {
-    final row = await _client
-        .from('task_consents')
-        .select('user_id')
-        .gte('version', consentVersion)
-        .maybeSingle();
-    return row != null;
-  });
+  /// Kullanıcının rıza verdiği sürüm; rızası yoksa 0.
+  Future<Result<int, AppFailure>> taskConsentVersion() =>
+      guardSupabase(() async {
+        final row = await _client
+            .from('task_consents')
+            .select('version')
+            .maybeSingle();
+        return row?['version'] as int? ?? 0;
+      });
 
   /// Rıza verir.
   Future<Result<void, AppFailure>> giveTaskConsent() => guardSupabase(

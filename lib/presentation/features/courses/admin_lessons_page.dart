@@ -146,6 +146,7 @@ class _AdminLessonsPageState extends ConsumerState<AdminLessonsPage> {
                   key: ValueKey(lesson.id),
                   index: i,
                   child: Material(
+                    color: theme.colorScheme.surface,
                     child: ListTile(
                       leading: SizedBox(
                         width: 96,
@@ -161,7 +162,7 @@ class _AdminLessonsPageState extends ConsumerState<AdminLessonsPage> {
                           if (lesson.section.isNotEmpty) lesson.section,
                           if (lesson.durationSeconds > 0)
                             formatClock(lesson.durationSeconds),
-                        ].join(' · '),
+                        ].join(', '),
                       ),
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,

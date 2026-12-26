@@ -6,6 +6,8 @@ import 'package:e_medrese/domain/entities/member.dart';
 import 'package:e_medrese/presentation/features/members/add_member_page.dart';
 import 'package:e_medrese/presentation/features/members/member_page.dart';
 import 'package:e_medrese/presentation/widgets/confirm_dialog.dart';
+import 'package:e_medrese/presentation/widgets/panel.dart';
+import 'package:e_medrese/presentation/widgets/rank_label.dart';
 import 'package:e_medrese/presentation/widgets/result_view.dart';
 import 'package:e_medrese/presentation/widgets/user_avatar.dart';
 import 'package:flutter/material.dart';
@@ -59,30 +61,57 @@ class MembersPage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Üyeler')),
-      body: ResultListView<Member>(
-        value: members,
+      body: ResultListView<(String, List<Member>)>(
+        value: members.whenData(
+          (r) => r.map(
+            (list) => [
+              for (final (title, staff) in [
+                ('Hocalar', true),
+                ('Talebeler', false),
+              ])
+                if (list.where((m) => m.role.isStaff == staff).toList()
+                    case final group when group.isNotEmpty)
+                  (title, group),
+            ],
+          ),
+        ),
         onRefresh: () => ref.refresh(membersProvider(medrese.id).future),
+        separated: false,
         emptyIcon: Icons.groups_outlined,
         emptyText: 'Henüz üye yok.',
-        itemBuilder: (context, m) => ListTile(
-          leading: ProfilePhoto(name: m.name, photoPath: m.photoPath),
-          title: Text(
-            m.userId == myId
-                ? '${displayName(m.name)} (sen)'
-                : displayName(m.name),
-          ),
-          subtitle: Text(m.role.label),
-          // Üye sayfasını kurucu ve hocalar açar.
-          onTap: medrese.myRole.isStaff && m.userId != myId
-              ? () => context.push(MemberPage(medrese: medrese, member: m))
-              : null,
-          trailing: _canRemove(m, myId)
-              ? IconButton(
-                  tooltip: 'Çıkar',
-                  icon: const Icon(Icons.person_remove_outlined),
-                  onPressed: () => _remove(context, ref, m),
-                )
-              : null,
+        itemBuilder: (context, group) => Panel(
+          title: group.$1,
+          children: [
+            for (final m in group.$2)
+              ListTile(
+                leading: ProfilePhoto(name: m.name, photoPath: m.photoPath),
+                title: Text(
+                  m.userId == myId
+                      ? '${displayName(m.name)} (sen)'
+                      : displayName(m.name),
+                ),
+                subtitle: Wrap(
+                  spacing: 10,
+                  children: [
+                    Text(m.role.label),
+                    if (m.role.isStaff)
+                      RankLabel(medreseId: medrese.id, userId: m.userId),
+                  ],
+                ),
+                // Üye sayfasını kurucu ve hocalar açar.
+                onTap: medrese.myRole.isStaff && m.userId != myId
+                    ? () =>
+                          context.push(MemberPage(medrese: medrese, member: m))
+                    : null,
+                trailing: _canRemove(m, myId)
+                    ? IconButton(
+                        tooltip: 'Çıkar',
+                        icon: const Icon(Icons.person_remove_outlined),
+                        onPressed: () => _remove(context, ref, m),
+                      )
+                    : null,
+              ),
+          ],
         ),
       ),
       floatingActionButton: medrese.myRole.isStaff
