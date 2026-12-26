@@ -112,6 +112,17 @@ void main() {
 
     test('kapatılan silinir, başkasının bildirimine dokunulmaz', () async {
       AndroidFlutterLocalNotificationsPlugin.registerWith();
+      // Yarının kimlikleri: bugünün vakti geçmiş olabilir.
+      final now = DateTime.now();
+      final tomorrow =
+          DateTime.utc(
+            now.year,
+            now.month,
+            now.day + 1,
+          ).millisecondsSinceEpoch ~/
+          Duration.millisecondsPerDay;
+      final ikindi = 7100003 + tomorrow % 7 * 10;
+      final aksam = ikindi + 1;
       final calls = <MethodCall>[];
       const channel = MethodChannel(
         'dexterous.com/flutter/local_notifications',
@@ -122,7 +133,7 @@ void main() {
               calls.add(call);
               return call.method == 'pendingNotificationRequests'
                   ? [
-                      for (final id in [5, 7100013, 7100024])
+                      for (final id in [5, ikindi, aksam])
                         {'id': id, 'title': '', 'body': '', 'payload': ''},
                     ]
                   : null;
@@ -144,8 +155,8 @@ void main() {
         for (final c in calls)
           if (c.method == 'cancel') (c.arguments as Map)['id'],
       ];
-      // 7100013 ikindi (kapalı), 7100024 akşam (açık), 5 başka bildirim.
-      expect(cancelled, [7100013]);
+      // İkindi kapalı, akşam açık, 5 başka bildirim.
+      expect(cancelled, [ikindi]);
       final scheduled = calls.where((c) => c.method == 'zonedSchedule');
       expect(scheduled.length, inInclusiveRange(6, 7));
 

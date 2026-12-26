@@ -28,7 +28,9 @@ class _PrayerAlertsPageState extends ConsumerState<PrayerAlertsPage> {
     super.initState();
     // Telefon ayarlarından dönünce izin durumu yenilensin.
     _lifecycle = AppLifecycleListener(
-      onResume: () => ref.invalidate(notificationAllowedProvider),
+      onResume: () => ref
+        ..invalidate(notificationAllowedProvider)
+        ..invalidate(exactAlertsProvider),
     );
   }
 
@@ -50,6 +52,7 @@ class _PrayerAlertsPageState extends ConsumerState<PrayerAlertsPage> {
   Widget build(BuildContext context) {
     final alerts = ref.watch(prayerAlertsProvider);
     final allowed = ref.watch(notificationAllowedProvider).valueOrNull ?? true;
+    final exact = ref.watch(exactAlertsProvider).valueOrNull ?? true;
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(title: const Text('Vakit hatırlatmaları')),
@@ -72,6 +75,25 @@ class _PrayerAlertsPageState extends ConsumerState<PrayerAlertsPage> {
                       ),
                     ],
                   ),
+                if (!exact && alerts.isNotEmpty)
+                  Panel(
+                    children: [
+                      ListTile(
+                        leading: const ArchIcon(
+                          icon: Icons.alarm,
+                          color: Cini.firuze,
+                        ),
+                        title: const Text('Tam vaktinde gelsin'),
+                        subtitle: const Text(
+                          'Şu an Android bir saate kadar geciktirebilir. '
+                          'Dokun, telefonunda alarm iznini aç.',
+                        ),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () =>
+                            ref.read(prayerAlertServiceProvider).askExact(),
+                      ),
+                    ],
+                  ),
                 Panel(
                   children: [
                     for (final v in alertVakits)
@@ -88,9 +110,8 @@ class _PrayerAlertsPageState extends ConsumerState<PrayerAlertsPage> {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: Text(
-                    'Android pili korumak için hatırlatmayı birkaç dakika '
-                    'geciktirebilir. Hatırlatmalar yedi gün ilerisine kadar '
-                    'kurulur; haftada bir uygulamayı açman yeterli.',
+                    'Hatırlatmalar yedi gün ilerisine kadar kurulur; haftada '
+                    'bir uygulamayı açman yeterli.',
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),

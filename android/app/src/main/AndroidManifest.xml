@@ -2,6 +2,8 @@
     <uses-permission android:name="android.permission.INTERNET"/>
     <!-- Telefon yeniden başlayınca vakit hatırlatmaları geri kurulsun. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <!-- Vakit hatırlatması tam vaktinde gelsin; Android 13+ kullanıcıya sorar. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
     <!-- Android 9 ve öncesinde indirilen dosyaları İndirilenler klasörüne yazmak için. -->
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28"/>
     <application

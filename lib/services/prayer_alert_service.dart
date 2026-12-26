@@ -55,6 +55,12 @@ final notificationAllowedProvider = FutureProvider.autoDispose<bool>(
   (ref) => Permission.notification.isGranted,
 );
 
+/// Hatırlatma tam vaktinde kurulabiliyor mu; izin yoksa Android bir saate
+/// kadar geciktirebilir.
+final exactAlertsProvider = FutureProvider.autoDispose<bool>(
+  (ref) => ref.watch(prayerAlertServiceProvider).canBeExact(),
+);
+
 /// Kurulacak bir hatırlatma.
 typedef PrayerAlert = ({int id, Vakit vakit, DateTime time});
 
@@ -99,6 +105,19 @@ class PrayerAlertService {
   // başlatmak onun dokunma dinleyicisini silerdi.
   final _local = FlutterLocalNotificationsPlugin();
 
+  AndroidFlutterLocalNotificationsPlugin? get _android =>
+      _local.resolvePlatformSpecificImplementation();
+
+  /// Tam vaktinde kurma izni var mı.
+  Future<bool> canBeExact() async =>
+      await _android?.canScheduleExactNotifications() ?? false;
+
+  /// Tam vaktinde kurma iznini telefonun ayarlarında açtırır.
+  Future<void> askExact() async {
+    await _android?.requestExactAlarmsPermission();
+    await sync();
+  }
+
   /// Seçilen şehir ve vakitlere göre gelecek 7 günü yeniden kurar.
   /// Uygulama açılınca, öne gelince ve seçim değişince çağrılır.
   Future<void> sync() => _queue = _queue.then((_) => _sync());
@@ -117,6 +136,7 @@ class PrayerAlertService {
         final ours = p.id >= _firstId && p.id < _firstId + _days * 10;
         if (ours && !keep.contains(p.id)) await _local.cancel(p.id);
       }
+      final exact = await canBeExact();
       for (final a in plan) {
         // Kurulum sürerken vakit geçmiş olabilir; eklenti geçmişi reddeder.
         if (!a.time.isAfter(DateTime.now())) continue;
@@ -139,7 +159,9 @@ class PrayerAlertService {
           ),
           // Dokununca yalnız uygulama açılır; PushService JSON bekler.
           payload: '{}',
-          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+          androidScheduleMode: exact
+              ? AndroidScheduleMode.exactAllowWhileIdle
+              : AndroidScheduleMode.inexactAllowWhileIdle,
           uiLocalNotificationDateInterpretation:
               UILocalNotificationDateInterpretation.absoluteTime,
         );

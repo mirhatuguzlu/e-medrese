@@ -615,6 +615,12 @@ class FakePushService implements PushService {
 /// Telefona hatırlatma kurmayan servis.
 class FakePrayerAlertService implements PrayerAlertService {
   @override
+  Future<bool> canBeExact() async => true;
+
+  @override
+  Future<void> askExact() async {}
+
+  @override
   Future<void> sync() async {}
 }
 
