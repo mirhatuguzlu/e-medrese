@@ -17,7 +17,7 @@ Sürüm biçimi \`x.y.z+build\`: \`z\` hata düzeltme, \`y\` yeni özellik, \`x\
 - Ödevler: hoca ödev verir, öğrenci "Yaptım" der, hoca onaylar ya da notla geri yollar.
 - Medrese hatmi: 30 cüz paylaşılır, okunan cüzün kandili yanar.
 - Mesajlar: hoca ile öğrenci birebir yazışır; mesaj silinir ve şikayet edilir.
-- İbadet: şehre göre namaz vakitleri ve hatırlatma, kıble, tesbih, kaza namazı takibi, dini günler, dualar ve sureler, Esmaül Hüsna. İnternetsiz çalışır, kayıtlar telefonda kalır.
+- İbadet: şehre göre namaz vakitleri ve hatırlatma (izin verirsen tam vaktinde), kıble, tesbih, kaza namazı takibi, dini günler, dualar ve sureler, Esmaül Hüsna. İnternetsiz çalışır, kayıtlar telefonda kalır.
 - Oyunlar: Bilgi yarışması, Eşini bul, Sıraya diz, Kelimeyi bul, Elif-ba. Oyun puanı sıralamaya ve ödüllere katılmaz.
 - Aydınlatma metni ve görev rızası güncellendi (rıza yeniden istenir); alışkanlık analizi rızası eklendi.
 
