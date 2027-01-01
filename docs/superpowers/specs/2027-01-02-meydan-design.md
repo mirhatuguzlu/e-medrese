@@ -115,7 +115,7 @@ LOBİ                     SORU                     HOCA EKRANI
 
 Fonksiyonlar, hepsi `security definer` ve her çağrıda medrese üyeliğini yeniden denetler:
 - `create_live_game`: soruları ya da her tur için konu, kelime ve aynı konudan 5 yanlış kelimeyi hocanın uygulaması seçip yollar; sunucu rolü, sayıyı ve uzunlukları denetler. Böylece içerik iki yerde tutulmaz. Casusu ve konuşmacıları sunucu seçer.
-- `join_live_game(kod)`, `my_live_game(medrese)`, `leave_live_game`, `kick_live_player`.
+- `join_live_game(kod)`, `my_live_game()` (önce açık, yoksa en son biten), `leave_live_game`, `kick_live_player`.
 - `live_view(oyun)`: o kişinin görebileceği hâli ve sunucu saatini döner. Doğru cevap, kelime ve casus kimliği zamanı gelmeden dönmez.
 - `live_answer(oyun, tur, seçim)`: süre dolduktan 1 saniye sonrasına kadar kabul eder. Hız puanını sunucu kendi saatiyle hesaplar. `live_advance` gibi oyun satırını kilitler; son iki cevap aynı anda gelse de tur bir kez kapanır, puanlama sırasında cevap girmez.
 - `live_advance(oyun, tur, adım)`: oyun satırını kilitler; adım hâlâ aynıysa ve süresi dolduysa ilerletir, değilse bir şey yapmaz. Hoca yalnız açıklama, tartışma ve sonuç adımlarını erken geçebilir; soru ve oylama erken kapanmaz, çünkü cevaplamayan yanlış sayılırdı. Cevap toplanan adımlarda ilerletme de 1 saniyelik paydan sonra olur.
