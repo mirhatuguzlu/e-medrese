@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:e_medrese/core/theme/app_theme.dart';
 import 'package:e_medrese/data/repositories/local_store.dart';
@@ -268,7 +269,7 @@ class ChoiceTile extends StatelessWidget {
       ChoiceMark.right => (c.primaryContainer, c.primary, c.onPrimaryContainer),
       ChoiceMark.wrong => (c.errorContainer, c.error, c.onErrorContainer),
     };
-    return Material(
+    final tile = Material(
       color: fill,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.field),
@@ -299,7 +300,76 @@ class ChoiceTile extends StatelessWidget {
         ),
       ),
     );
+    // Doğru şık büyüyüp döner, yanlış şık iki yana sallanır.
+    return TweenAnimationBuilder<double>(
+      tween: Tween(end: mark == ChoiceMark.none ? 0 : 1),
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 420),
+      builder: (_, t, child) => Transform.translate(
+        offset: Offset(
+          mark == ChoiceMark.wrong ? sin(t * pi * 6) * 9 * (1 - t) : 0,
+          0,
+        ),
+        child: Transform.scale(
+          scale: mark == ChoiceMark.right ? 1 + 0.04 * sin(t * pi) : 1,
+          child: child,
+        ),
+      ),
+      child: tile,
+    );
   }
+}
+
+/// Sorunun şıkları. Cevaptan sonra doğrusu ve seçilen yanlış işaretlenir.
+class QuizOptions extends StatelessWidget {
+  /// Şıklar.
+  const QuizOptions({
+    required this.round,
+    required this.answered,
+    required this.picked,
+    required this.onPick,
+    this.removed = const {},
+    super.key,
+  });
+
+  /// Soru.
+  final QuizRound round;
+
+  /// Cevap verildi mi.
+  final bool answered;
+
+  /// Seçilen şık; süre dolduysa `null`.
+  final String? picked;
+
+  /// Şık seçilince.
+  final ValueChanged<String> onPick;
+
+  /// Elenen şıklar.
+  final Set<String> removed;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      for (final o in round.options)
+        if (!removed.contains(o))
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: ChoiceTile(
+              onTap: answered ? null : () => onPick(o),
+              mark: !answered
+                  ? ChoiceMark.none
+                  : o == round.question.answer
+                  ? ChoiceMark.right
+                  : o == picked
+                  ? ChoiceMark.wrong
+                  : ChoiceMark.none,
+              child: Text(o),
+            ),
+          ),
+    ],
+  );
 }
 
 /// Cevaptan sonra altta duran açıklama ve devam düğmesi.

@@ -39,6 +39,7 @@ Future<void> shot(
   Size size = const Size(392, 850),
   double textScale = 1,
   Future<void> Function()? before,
+  bool settle = true,
 }) async {
   await tester.runAsync(_fonts);
   tester.view
@@ -70,7 +71,8 @@ Future<void> shot(
   await tester.pumpAndSettle();
   if (before != null) {
     await before();
-    await tester.pumpAndSettle();
+    // Hiç durmayan oyunlarda beklenmez.
+    if (settle) await tester.pumpAndSettle();
   }
   await tester.runAsync(() async {
     final box =

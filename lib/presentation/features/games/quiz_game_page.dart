@@ -32,6 +32,10 @@ class _QuizGamePageState extends ConsumerState<QuizGamePage> {
   List<QuizRound> _rounds = const [];
   final _results = <bool>[];
   String? _picked;
+
+  /// Bu turda şık eleme hakkı kullanıldı mı.
+  bool _helped = false;
+  Set<String> _removed = const {};
   Timer? _timer;
   int _left = _seconds;
 
@@ -64,6 +68,7 @@ class _QuizGamePageState extends ConsumerState<QuizGamePage> {
       _rounds = pickQuiz(_random);
       _results.clear();
       _newRecord = false;
+      _helped = false;
       _phase = GamePhase.play;
     });
     _ask();
@@ -73,10 +78,21 @@ class _QuizGamePageState extends ConsumerState<QuizGamePage> {
     setState(() {
       _answered = false;
       _picked = null;
+      _removed = const {};
       _left = _seconds;
     });
     _runTimer();
   }
+
+  /// Art arda bilinen soru.
+  int get _run => _results.reversed.takeWhile((r) => r).length;
+
+  void _help() => setState(() {
+    _helped = true;
+    _removed = (List.of(
+      _round.question.wrong,
+    )..shuffle(_random)).take(2).toSet();
+  });
 
   void _runTimer() {
     _timer?.cancel();
@@ -134,7 +150,8 @@ class _QuizGamePageState extends ConsumerState<QuizGamePage> {
           title: 'Bildiklerini yokla',
           text:
               'Kolaydan zora 10 soru. Her cevaptan sonra doğrusunu ve '
-              'kısa açıklamasını okursun.',
+              'kısa açıklamasını okursun. Bir kez iki yanlış şıkkı '
+              'eleyebilirsin.',
           record: record,
           options: Card(
             margin: EdgeInsets.zero,
@@ -229,20 +246,18 @@ class _QuizGamePageState extends ConsumerState<QuizGamePage> {
               const SizedBox(height: 20),
               Text(q.text, style: theme.textTheme.headlineSmall),
               const SizedBox(height: 20),
-              for (final o in _round.options)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: ChoiceTile(
-                    onTap: _answered ? null : () => _answer(o),
-                    mark: !_answered
-                        ? ChoiceMark.none
-                        : o == q.answer
-                        ? ChoiceMark.right
-                        : o == _picked
-                        ? ChoiceMark.wrong
-                        : ChoiceMark.none,
-                    child: Text(o),
-                  ),
+              QuizOptions(
+                round: _round,
+                answered: _answered,
+                picked: _picked,
+                removed: _removed,
+                onPick: _answer,
+              ),
+              if (!_answered && !_helped)
+                OutlinedButton.icon(
+                  onPressed: _help,
+                  icon: const Icon(Icons.filter_2),
+                  label: const Text('İki şıkkı ele'),
                 ),
             ],
           ),
@@ -251,7 +266,9 @@ class _QuizGamePageState extends ConsumerState<QuizGamePage> {
           GameFeedback(
             right: right,
             title: right
-                ? 'Doğru'
+                ? _run > 2
+                      ? 'Doğru, art arda $_run'
+                      : 'Doğru'
                 : _picked == null
                 ? 'Süre doldu'
                 : 'Doğrusu: ${q.answer}',

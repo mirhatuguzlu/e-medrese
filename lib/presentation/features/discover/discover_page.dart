@@ -1,9 +1,6 @@
 import 'package:e_medrese/core/theme/app_theme.dart';
-import 'package:e_medrese/presentation/features/games/elifba_game_page.dart';
-import 'package:e_medrese/presentation/features/games/memory_game_page.dart';
-import 'package:e_medrese/presentation/features/games/order_game_page.dart';
-import 'package:e_medrese/presentation/features/games/quiz_game_page.dart';
-import 'package:e_medrese/presentation/features/games/word_game_page.dart';
+import 'package:e_medrese/presentation/features/games/daily_word_page.dart';
+import 'package:e_medrese/presentation/features/games/games_page.dart';
 import 'package:e_medrese/presentation/features/worship/duas_page.dart';
 import 'package:e_medrese/presentation/features/worship/esma_page.dart';
 import 'package:e_medrese/presentation/features/worship/holy_days_page.dart';
@@ -94,39 +91,18 @@ class DiscoverPage extends StatelessWidget {
           title: 'Oyunla öğren',
           children: [
             NavRow(
-              icon: Icons.quiz,
+              icon: Icons.today,
+              color: Cini.zumrut,
+              title: 'Günün kelimesi',
+              subtitle: 'Bugün herkese aynı kelime, 6 hak',
+              page: DailyWordPage(),
+            ),
+            NavRow(
+              icon: Icons.sports_esports,
               color: Cini.mercan,
-              title: 'Bilgi yarışması',
-              subtitle: '10 soru, her soruda süre',
-              page: QuizGamePage(),
-            ),
-            NavRow(
-              icon: Icons.grid_view_rounded,
-              color: Cini.erguvan,
-              title: 'Eşini bul',
-              subtitle: 'Kartları aç, isimle anlamı eşleştir',
-              page: MemoryGamePage(),
-            ),
-            NavRow(
-              icon: Icons.swap_vert,
-              color: Cini.zeytin,
-              title: 'Sıraya diz',
-              subtitle: 'Abdest, namaz ve siyer sırası',
-              page: OrderGamePage(),
-            ),
-            NavRow(
-              icon: Icons.abc,
-              color: Cini.lacivert,
-              title: 'Kelimeyi bul',
-              subtitle: 'İpucunu oku, harfleri diz',
-              page: WordGamePage(),
-            ),
-            NavRow(
-              icon: Icons.translate,
-              color: Cini.firuze,
-              title: 'Elif-ba',
-              subtitle: 'Kur’an harflerini tanı',
-              page: ElifbaGamePage(),
+              title: 'Bütün oyunlar',
+              subtitle: 'Harf yakala, kelime ara, yola çık, yarış',
+              page: GamesPage(),
             ),
           ],
         ),
