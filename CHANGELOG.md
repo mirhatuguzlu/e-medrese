@@ -1,6 +1,9 @@
 # Changelog
 
 Sürüm biçimi `x.y.z+build`: `z` hata düzeltme, `y` yeni özellik, `x` geriye uyumsuz büyük değişiklik.
+## 3.1.1+40 — 2027-01-01
+- Künye ve aydınlatma metnine açık adres eklendi.
+
 ## 3.1.0+39 — 2027-01-01
 - Beş yeni oyun: Günün kelimesi (o gün herkese aynı kelime, günlük seri), Hicret yolu (bildikçe Mekke'den Medine'ye ilerle), Kandil uçur (yükselen harfleri yakala), Hızlı tur (60 saniyede doğru mu, yanlış mı) ve Kelime avı.
 - Oyunlar kendi sayfasında toplandı. Bilgi yarışmasında bir kez iki yanlış şık elenir, art arda doğrular sayılır; şıklar cevaba göre hareket eder.

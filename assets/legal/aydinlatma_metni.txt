@@ -1,13 +1,13 @@
 # e-Medrese Kişisel Verilerin Korunması Aydınlatma Metni ve Gizlilik Politikası
 
-Son güncelleme: 26 Aralık 2026
+Son güncelleme: 1 Ocak 2027
 
 Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu'nun (KVKK) 10. maddesi ve Aydınlatma Yükümlülüğünün Yerine Getirilmesinde Uyulacak Usul ve Esaslar Hakkında Tebliğ uyarınca, e-Medrese mobil uygulamasını kullananların kişisel verilerinin nasıl işlendiğini açıklar. Google Play'deki gizlilik politikası bu metnin aynısıdır.
 
 # 1. Veri sorumlusu
 
 Mirhat Muhammed Uğuzlu
-Adres: [ADRES EKLENECEK]
+Adres: Yeşildirek Mah. Yunus Emre Cad. Merkez/Şanlıurfa
 E-posta: dev.mirhat@gmail.com
 
 # 2. İşlenen kişisel veriler

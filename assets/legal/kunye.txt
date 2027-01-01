@@ -5,7 +5,7 @@ e-Medrese, medreselerin duyuru, paylaşım, mesajlaşma, ödev ve görev takibi 
 # Yer sağlayıcı ve veri sorumlusu
 
 Mirhat Muhammed Uğuzlu
-Adres: [ADRES EKLENECEK]
+Adres: Yeşildirek Mah. Yunus Emre Cad. Merkez/Şanlıurfa
 E-posta: dev.mirhat@gmail.com
 
 5651 sayılı Kanun kapsamında e-Medrese, kullanıcıların yazdığı içeriklere yer sağlayıcıdır. İçerikleri yazan kullanıcılar kendi içeriklerinden sorumludur.
