@@ -167,6 +167,7 @@ select pg_temp.until('vote');
 select pg_temp.vote(u, case when u = (pg_temp.r()).spy_id then pg_temp.innocent(1) else (pg_temp.r()).spy_id end)
 from unnest((pg_temp.r()).speakers) u;
 select is(pg_temp.phase(), 'guess', 'herkes oy verince beklenmez');
+select is(pg_temp.view_as((pg_temp.r()).spy_id) ->> 'my_choice', null, 'oy vermiş casus yine de tahmin edebilir');
 select is(pg_temp.next(), 'result', 'tahmin süresi dolar');
 select is((pg_temp.r()).outcome, 'sinif', 'tahmin yoksa sınıf kazanır');
 select pg_temp.next();

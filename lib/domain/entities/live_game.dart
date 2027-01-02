@@ -376,11 +376,7 @@ List<Map<String, dynamic>> spyContent(int rounds, Random random) {
     for (final t in topics.take(rounds))
       () {
         final words = [...spyWords[t]!]..shuffle(random);
-        return {
-          'topic': t,
-          'word': words.first,
-          'decoys': words.sublist(1, 6),
-        };
+        return {'topic': t, 'word': words.first, 'decoys': words.sublist(1, 6)};
       }(),
   ];
 }

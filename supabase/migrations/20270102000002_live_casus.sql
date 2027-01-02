@@ -184,7 +184,7 @@ begin
       select jsonb_agg(jsonb_build_object('id', u, 'name', public.live_name(u)) order by i)
       from unnest(r.speakers) with ordinality as t(u, i)), '[]'),
     'my_choice', (select choice from public.live_answers
-      where game_id = g and n = x.round and user_id = me)
+      where game_id = g and n = x.round and user_id = me and x.phase <> 'guess')
   );
   if not manages and not open
     and not exists (select 1 from public.live_casus_party(g) u where u = me) then

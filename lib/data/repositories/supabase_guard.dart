@@ -54,6 +54,23 @@ Future<Result<T, AppFailure>> guardSupabase<T>(
         'Reddetme nedenini yaz.',
         field: 'reason',
       ),
+      (_, 'live game not found') => const NotFoundFailure(
+        'Bu kodla açık oyun yok.',
+      ),
+      (_, 'live game started') => const ValidationFailure(
+        'Bu oyun başladı; sıradaki oyuna katılabilirsin.',
+      ),
+      (_, 'live consent required') => const ValidationFailure(
+        'Bu oyun için önce canlı oyun rızası vermelisin.',
+        field: 'consent',
+      ),
+      (_, 'not enough players') => const ValidationFailure(
+        'Başlamak için yeterli kişi yok.',
+      ),
+      (_, 'live game open') => const ValidationFailure(
+        'Zaten açık bir oyunun var; önce onu kapat.',
+      ),
+      (_, 'answer closed') => const ValidationFailure('Süre doldu.'),
       ('42501', _) ||
       (_, 'not allowed') ||
       (_, 'not a student of this medrese') ||

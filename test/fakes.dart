@@ -13,6 +13,7 @@ import 'package:e_medrese/data/repositories/homework_repository.dart';
 import 'package:e_medrese/data/repositories/insight_repository.dart';
 import 'package:e_medrese/data/repositories/journey_repository.dart';
 import 'package:e_medrese/data/repositories/legacy_saved_courses.dart';
+import 'package:e_medrese/data/repositories/live_repository.dart';
 import 'package:e_medrese/data/repositories/medrese_repository.dart';
 import 'package:e_medrese/data/repositories/notification_repository.dart';
 import 'package:e_medrese/data/repositories/profile_repository.dart';
@@ -26,6 +27,7 @@ import 'package:e_medrese/domain/entities/course.dart';
 import 'package:e_medrese/domain/entities/feed.dart';
 import 'package:e_medrese/domain/entities/hatim.dart';
 import 'package:e_medrese/domain/entities/homework.dart';
+import 'package:e_medrese/domain/entities/live_game.dart';
 import 'package:e_medrese/domain/entities/medrese.dart';
 import 'package:e_medrese/domain/entities/member.dart';
 import 'package:e_medrese/domain/entities/profile.dart';
@@ -1488,6 +1490,134 @@ class FakeInsightRepository implements InsightRepository {
   Future<Result<Map<String, StudentInsight?>, AppFailure>> insights(
     String medreseId,
   ) async => Ok(Map.of(insightMap));
+}
+
+/// Sunucunun `live_view` cevabı gibi bir görünüm. Sunucu saati 10:00:00.
+LiveView liveView(
+  LiveKind kind,
+  LivePhase phase, [
+  Map<String, dynamic> extra = const {},
+]) => LiveView.fromJson({
+  'id': 'g1',
+  'kind': kind.id,
+  'code': 'K7RMP',
+  'phase': phase.name,
+  'round': phase == LivePhase.lobby ? 0 : 1,
+  'rounds': 10,
+  'speaker': 0,
+  'seconds': 20,
+  'held': false,
+  'ends_at': phase == LivePhase.lobby || phase == LivePhase.podium
+      ? null
+      : '2027-01-02T10:00:10Z',
+  'now': '2027-01-02T10:00:00Z',
+  'me': 'u1',
+  'is_host': false,
+  'plays': true,
+  'player_count': 5,
+  ...extra,
+});
+
+class FakeLiveRepository implements LiveRepository {
+  FakeLiveRepository([this.current]);
+
+  /// `live_view`'ın döneceği hâl.
+  LiveView? current;
+  AppFailure? viewError;
+  AppFailure? error;
+  AppFailure? joinError;
+  String? myGame;
+  int consent = 0;
+  int views = 0;
+  final calls = <String>[];
+  final events = StreamController<void>.broadcast();
+
+  /// Son kurulan oyunun içeriği.
+  List<Map<String, dynamic>> content = const [];
+
+  Result<void, AppFailure> _done(String call) {
+    calls.add(call);
+    return error == null ? const Ok(null) : Err(error!);
+  }
+
+  @override
+  Future<Result<String, AppFailure>> create({
+    required String medreseId,
+    required LiveKind kind,
+    required bool plays,
+    required int seconds,
+    required List<Map<String, dynamic>> content,
+  }) async {
+    this.content = content;
+    calls.add(
+      'create $medreseId ${kind.id} plays=$plays $seconds ${content.length}',
+    );
+    return error == null ? const Ok('g1') : Err(error!);
+  }
+
+  @override
+  Future<Result<String, AppFailure>> join(String code) async {
+    calls.add('join $code');
+    return joinError == null ? const Ok('g1') : Err(joinError!);
+  }
+
+  @override
+  Future<Result<String?, AppFailure>> mine() async => Ok(myGame);
+
+  @override
+  Future<Result<LiveView, AppFailure>> view(String id) async {
+    views++;
+    final e = viewError;
+    return e == null ? Ok(current!) : Err(e);
+  }
+
+  @override
+  Stream<void> changes(String id) => events.stream;
+
+  @override
+  Future<Result<void, AppFailure>> start(String id) async => _done('start');
+
+  @override
+  Future<Result<void, AppFailure>> leave(String id) async => _done('leave');
+
+  @override
+  Future<Result<void, AppFailure>> hold(String id) async => _done('hold');
+
+  @override
+  Future<Result<void, AppFailure>> finish(String id) async => _done('finish');
+
+  @override
+  Future<Result<void, AppFailure>> close(String id) async => _done('close');
+
+  @override
+  Future<Result<void, AppFailure>> kick(String id, String userId) async =>
+      _done('kick $userId');
+
+  @override
+  Future<Result<void, AppFailure>> answer(
+    String id,
+    int round,
+    String choice,
+  ) async => _done('answer $round $choice');
+
+  @override
+  Future<Result<void, AppFailure>> advance(String id, LiveView at) async =>
+      _done('advance ${at.round} ${at.phase.name} ${at.speaker}');
+
+  @override
+  Future<Result<int, AppFailure>> consentVersion() async => Ok(consent);
+
+  @override
+  Future<Result<void, AppFailure>> giveConsent() async {
+    consent = 1;
+    return _done('give');
+  }
+
+  @override
+  Future<Result<void, AppFailure>> revokeConsent() async {
+    consent = 0;
+    return _done('revoke');
+  }
 }
 
 class FakeTeacherRankRepository implements TeacherRankRepository {
