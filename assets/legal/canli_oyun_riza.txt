@@ -1,0 +1,18 @@
+# Canlı Oyun Açık Rıza Metni
+
+Meydan'daki Canlı yarışma ve Son kandil oyunlarında iman, ibadet, siyer, Kur'an ve ahlak soruları da çıkar. Bu sorulara verdiğin cevaplar dini bilgini ve inancını gösterebilir. Bu yüzden 6698 sayılı KVKK'nın 6. maddesine göre özel nitelikli kişisel veridir ve yalnızca açık rızanla işlenir.
+
+Rıza verirsen:
+- Oyun sürerken her soruya verdiğin cevap, doğru olup olmadığı ve cevaplama süren ile puanın ya da kalan kandillerin kaydedilir.
+- Oyunu açan hoca bütün oyuncuların cevap durumunu, süresini ve puanını görür. Sınıf arkadaşların yalnız ilk üçe girenlerin ve birlikte kazananların adını ve puanını görür. Son kandil'de elendiğini yalnız sen ve hocan bilirsiniz.
+- Hoca oyunu kapatınca bütün kayıtlar hemen silinir. Kapatmazsa oyun bittikten en geç 1 saat sonra, yarım kalan oyunda en geç oyun açıldıktan 4 saat sonra silinir.
+- Bu kayıtlar haftalık puanını, sıralamanı, ödüllerini ya da alışkanlık analizini değiştirmez.
+- Kayıtlar bu süre boyunca İrlanda'daki sunucularda (Supabase) durur.
+
+Rıza vermek zorunlu değildir. Vermezsen Canlı yarışma ve Son kandil'e giremezsin; dini soru içermeyen Casus oyununu ve uygulamanın diğer bölümlerini aynı şekilde kullanırsın.
+
+Rızanı istediğin zaman Profil > Ayarlar > Canlı oyun rızası sayfasından geri alabilirsin. Geri aldığında süren ve yeni bitmiş yarışmalardaki cevapların ve puanın hemen silinir ve o oyunlardan çıkarsın.
+
+18 yaşından küçüksen bu rızayı velinle birlikte, onun onayıyla vermelisin.
+
+Ayrıntılar için aydınlatma metnini okuyabilirsin.

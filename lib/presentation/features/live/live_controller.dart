@@ -64,11 +64,13 @@ class LiveController extends AutoDisposeFamilyNotifier<LiveState, String> {
   @override
   LiveState build(String arg) {
     _repo = ref.watch(liveRepositoryProvider);
-    final events = _repo.changes(arg).listen(
-      (_) => unawaited(refresh()),
-      // Canlı bağlantı düşerse aşağıdaki yenileme sürdürür.
-      onError: (_) {},
-    );
+    final events = _repo
+        .changes(arg)
+        .listen(
+          (_) => unawaited(refresh()),
+          // Canlı bağlantı düşerse aşağıdaki yenileme sürdürür.
+          onError: (_) {},
+        );
     final lifecycle = AppLifecycleListener(
       onResume: () => unawaited(refresh()),
     );
