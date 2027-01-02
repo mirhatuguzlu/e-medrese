@@ -4,11 +4,13 @@ import 'package:e_medrese/data/repositories/live_repository.dart';
 import 'package:e_medrese/data/repositories/medrese_repository.dart';
 import 'package:e_medrese/domain/entities/live_game.dart';
 import 'package:e_medrese/domain/entities/medrese.dart';
+import 'package:e_medrese/presentation/features/discover/discover_page.dart';
 import 'package:e_medrese/presentation/features/live/live_consent_page.dart';
 import 'package:e_medrese/presentation/features/live/live_game_page.dart';
 import 'package:e_medrese/presentation/features/live/live_join_page.dart';
 import 'package:e_medrese/presentation/features/live/live_setup_page.dart';
 import 'package:e_medrese/presentation/features/live/meydan_page.dart';
+import 'package:e_medrese/presentation/features/settings/settings_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -47,7 +49,7 @@ void main() {
             (ref) => Ok(medreses ?? const [testMedrese]),
           ),
         ],
-        child: MaterialApp(home: home),
+        child: MaterialApp(key: UniqueKey(), home: home),
       ),
     );
     await tester.pumpAndSettle();
@@ -61,6 +63,18 @@ void main() {
   }
 
   Future<void> shut(WidgetTester tester) => tester.pumpWidget(const SizedBox());
+
+  testWidgets('Keşfet’ten Meydan, Ayarlar’dan rıza açılır', (tester) async {
+    await pump(tester, const DiscoverPage());
+    await tester.tap(find.text('Meydan'));
+    await tester.pumpAndSettle();
+    expect(find.byType(MeydanPage), findsOneWidget);
+    await pump(tester, const SettingsPage());
+    await tester.scrollUntilVisible(find.text('Canlı oyun rızası'), 200);
+    await tester.tap(find.text('Canlı oyun rızası'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LiveConsentPage), findsOneWidget);
+  });
 
   testWidgets('öğrenci yalnız kodla katılır', (tester) async {
     await pump(

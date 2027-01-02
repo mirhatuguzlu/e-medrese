@@ -3,6 +3,7 @@ import 'package:e_medrese/presentation/features/courses/course_consent_page.dart
 import 'package:e_medrese/presentation/features/legal/insight_consent_page.dart';
 import 'package:e_medrese/presentation/features/legal/legal_text_page.dart';
 import 'package:e_medrese/presentation/features/legal/task_consent_page.dart';
+import 'package:e_medrese/presentation/features/live/live_consent_page.dart';
 import 'package:e_medrese/presentation/features/profile/delete_account_page.dart';
 import 'package:e_medrese/presentation/features/settings/about_page.dart';
 import 'package:e_medrese/presentation/features/settings/cache_page.dart';
@@ -89,6 +90,12 @@ class SettingsPage extends StatelessWidget {
               color: Cini.zumrut,
               title: 'Online Medrese rızası',
               page: CourseConsentPage(),
+            ),
+            NavRow(
+              icon: Icons.groups,
+              color: Cini.zumrut,
+              title: 'Canlı oyun rızası',
+              page: LiveConsentPage(),
             ),
             NavRow(
               icon: Icons.info,

@@ -1,6 +1,12 @@
 # Changelog
 
 Sürüm biçimi `x.y.z+build`: `z` hata düzeltme, `y` yeni özellik, `x` geriye uyumsuz büyük değişiklik.
+## 3.2.0+41 — 2027-01-02
+- Meydan: medresenle birlikte, herkesin kendi telefonundan oynadığı canlı oyunlar. Hoca oyunu açar, öğrenciler 5 karakterlik kodla girer. Keşfet sekmesinde.
+- Canlı yarışma: herkes aynı soruyu aynı anda cevaplar, hızlı bilen öne geçer. Son kandil: üç kandille başlanır, yanlışta biri söner; elenenler doğru cevaplarıyla kalanlara destek olur. Casus: kelimeyi bilmeyeni ipuçlarıyla bulursunuz.
+- Hoca oyun sürerken kimin ne cevap verdiğini görür, açıklamayı bekletip anlatabilir. Sınıf yalnız ilk üçü görür.
+- Canlı yarışma ve Son kandil ayrı rıza ister; kayıtlar oyun kapatılınca silinir, puanı sıralamaya ve ödüllere katılmaz.
+
 ## 3.1.1+40 — 2027-01-01
 - Künye ve aydınlatma metnine açık adres eklendi.
 

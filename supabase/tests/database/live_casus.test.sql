@@ -127,7 +127,7 @@ select pg_temp.ask();
 select is(pg_temp.phase(), 'vote', 'hoca oylamayı erken kapatamaz');
 select is(pg_temp.next(), 'result', 'eşitlikte casus kaçar');
 select is((pg_temp.r()).outcome, 'casus', 'tur casusun');
-select is((pg_temp.view_as(pg_temp.uid(3)) ->> 'spy_wins')::int, 1, 'casuslara yazılır');
+select is((pg_temp.view_as(pg_temp.innocent(1)) ->> 'spy_wins')::int, 1, 'casuslara yazılır');
 select ok(pg_temp.view_as(pg_temp.innocent(2)) ?& array['spy_name', 'word', 'outcome'], 'sonuçta casus ve kelime açılır');
 select ok(not (pg_temp.view_as(pg_temp.innocent(2)) ? 'votes'), 'sonuçta da oylar öğrenciye gitmez');
 

@@ -1,6 +1,7 @@
 import 'package:e_medrese/core/theme/app_theme.dart';
 import 'package:e_medrese/presentation/features/games/daily_word_page.dart';
 import 'package:e_medrese/presentation/features/games/games_page.dart';
+import 'package:e_medrese/presentation/features/live/meydan_page.dart';
 import 'package:e_medrese/presentation/features/worship/duas_page.dart';
 import 'package:e_medrese/presentation/features/worship/esma_page.dart';
 import 'package:e_medrese/presentation/features/worship/holy_days_page.dart';
@@ -90,6 +91,13 @@ class DiscoverPage extends StatelessWidget {
         Panel(
           title: 'Oyunla öğren',
           children: [
+            NavRow(
+              icon: Icons.groups,
+              color: Cini.erguvan,
+              title: 'Meydan',
+              subtitle: 'Medresenle birlikte canlı oyna',
+              page: MeydanPage(),
+            ),
             NavRow(
               icon: Icons.today,
               color: Cini.zumrut,
