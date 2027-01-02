@@ -1,5 +1,6 @@
 import 'package:e_medrese/core/theme/app_theme.dart';
 import 'package:e_medrese/domain/entities/live_game.dart';
+import 'package:e_medrese/presentation/features/live/live_casus.dart';
 import 'package:e_medrese/presentation/features/live/live_quiz.dart';
 import 'package:e_medrese/presentation/features/live/live_sky.dart';
 import 'package:e_medrese/presentation/widgets/kandil.dart';
@@ -31,7 +32,9 @@ class LivePodium extends ConsumerWidget {
           style: text.headlineMedium,
         ),
         const SizedBox(height: 20),
-        if (view.kind == LiveKind.sonKandil)
+        if (view.kind == LiveKind.casus)
+          SpyScore(view: view)
+        else if (view.kind == LiveKind.sonKandil)
           _Survivors(top: view.top)
         else if (view.top.isNotEmpty)
           _Steps(top: view.top),

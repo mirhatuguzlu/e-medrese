@@ -70,6 +70,9 @@ Future<Result<T, AppFailure>> guardSupabase<T>(
       (_, 'live game open') => const ValidationFailure(
         'Zaten açık bir oyunun var; önce onu kapat.',
       ),
+      (_, 'bad content') => const ValidationFailure(
+        'Bu seçim artık geçerli değil.',
+      ),
       (_, 'answer closed') => const ValidationFailure('Süre doldu.'),
       ('42501', _) ||
       (_, 'not allowed') ||

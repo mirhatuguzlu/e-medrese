@@ -4,6 +4,7 @@ import 'package:e_medrese/core/core.dart';
 import 'package:e_medrese/core/theme/app_theme.dart';
 import 'package:e_medrese/data/repositories/live_repository.dart';
 import 'package:e_medrese/domain/entities/live_game.dart';
+import 'package:e_medrese/presentation/features/live/live_casus.dart';
 import 'package:e_medrese/presentation/features/live/live_controller.dart';
 import 'package:e_medrese/presentation/features/live/live_lobby.dart';
 import 'package:e_medrese/presentation/features/live/live_podium.dart';
@@ -153,7 +154,9 @@ class _LiveGamePageState extends ConsumerState<LiveGamePage> {
     LivePhase.lobby => LiveLobby(gameId: widget.gameId, view: view),
     LivePhase.countdown => _Countdown(gameId: widget.gameId),
     LivePhase.podium => LivePodium(gameId: widget.gameId, view: view),
-    _ => LiveQuiz(gameId: widget.gameId, view: view),
+    LivePhase.question ||
+    LivePhase.reveal => LiveQuiz(gameId: widget.gameId, view: view),
+    _ => LiveCasus(gameId: widget.gameId, view: view),
   };
 }
 

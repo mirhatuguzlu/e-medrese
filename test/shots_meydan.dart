@@ -163,6 +163,38 @@ void main() {
       ..._top,
       ..._host,
     });
+
+    const c = LiveKind.casus;
+    const round = {
+      'round': 2,
+      'rounds': 3,
+      'topic': 'Yemek',
+      'word': 'Mercimek çorbası',
+      'speakers': [
+        {'id': 'u1', 'name': 'Ali'},
+        {'id': 'u2', 'name': 'Ayşe Nur'},
+        {'id': 'u3', 'name': 'Ömer Faruk'},
+        {'id': 'u4', 'name': 'Bilal'},
+      ],
+      'class_wins': 2,
+      'spy_wins': 1,
+      'spy_name': 'Ayşe Nur',
+      'outcome': 'sinif',
+    };
+    await game('casus_kart', c, LivePhase.secret, round);
+    await game('casus_ipucu', c, LivePhase.clue, {...round, 'speaker': 1});
+    await game('casus_oy', c, LivePhase.vote, {...round, 'my_choice': 'u2'});
+    await game('casus_hoca', c, LivePhase.vote, {
+      ...round,
+      'is_host': true,
+      'plays': false,
+      'votes': [
+        {'voter': 'Ali', 'target': 'Ayşe Nur'},
+        {'voter': 'Bilal', 'target': 'Ömer Faruk'},
+      ],
+    });
+    await game('casus_sonuc', c, LivePhase.result, round);
+    await game('casus_kursu', c, LivePhase.podium, round);
     await tester.pumpWidget(const SizedBox());
   });
 }

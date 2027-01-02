@@ -36,7 +36,11 @@ const Map<String, Object?> _top = {
   ],
 };
 
-const Map<String, Object?> _manages = {'is_host': true, 'plays': false, 'my': null};
+const Map<String, Object?> _manages = {
+  'is_host': true,
+  'plays': false,
+  'my': null,
+};
 
 Map<String, dynamic> _player(
   String id,
