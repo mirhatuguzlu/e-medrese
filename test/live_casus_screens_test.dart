@@ -167,6 +167,8 @@ void main() {
     );
     await wait(tester);
     expect(repo.calls, ['answer 1 u2']);
+    expect(find.text('Gönderiliyor…'), findsOneWidget);
+    await pump(tester, view(LivePhase.vote, {..._round, 'my_choice': 'u2'}));
     expect(find.text('Oyun alındı'), findsOneWidget);
     await shut(tester);
   });
@@ -233,6 +235,30 @@ void main() {
     await shut(tester);
   });
 
+  testWidgets('hoca tur sürerken birini çıkarır', (tester) async {
+    await pump(
+      tester,
+      view(LivePhase.discuss, {
+        ..._manages,
+        'players': [
+          {'id': 'u2', 'name': 'Ali'},
+          {'id': 'u3', 'name': 'Ayşe'},
+        ],
+      }),
+    );
+    await tester.tap(find.byTooltip('Ayşe: oyundan çıkar'));
+    await wait(tester);
+    // Onay beklerken adım değişir; onay yine işe yarar.
+    repo
+      ..current = view(LivePhase.vote, _manages)
+      ..events.add(null);
+    await wait(tester);
+    await tester.tap(find.text('Çıkar'));
+    await wait(tester);
+    expect(repo.calls, ['kick u3']);
+    await shut(tester);
+  });
+
   testWidgets('tur ortasında giren bekler', (tester) async {
     for (final phase in [LivePhase.secret, LivePhase.clue, LivePhase.vote]) {
       await pump(
@@ -277,6 +303,7 @@ void main() {
           'outcome': 'casus',
           if (!host && phase == LivePhase.guess)
             'guess_options': ['Mercimek çorbası', 'b', 'c', 'd', 'e', 'f'],
+          if (host) 'players': people,
           if (host)
             'votes': [
               {'voter': _long, 'target': _long},

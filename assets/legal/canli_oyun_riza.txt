@@ -4,7 +4,7 @@ Meydan'daki Canlı yarışma ve Son kandil oyunlarında iman, ibadet, siyer, Kur
 
 Rıza verirsen:
 - Oyun sürerken her soruya verdiğin cevap, doğru olup olmadığı ve cevaplama süren ile puanın ya da kalan kandillerin kaydedilir.
-- Oyunu açan hoca bütün oyuncuların cevap durumunu, süresini ve puanını görür. Sınıf arkadaşların yalnız ilk üçe girenlerin ve birlikte kazananların adını ve puanını görür. Son kandil'de elendiğini yalnız sen ve hocan bilirsiniz.
+- Oyunu açan hoca bütün oyuncuların cevap durumunu, süresini ve puanını görür. Sınıf arkadaşların yalnız ilk üçe girenlerin ve birlikte kazananların adını ve puanını görür. Son kandil sürerken elendiğini yalnız sen ve hocan bilirsiniz; oyun bitince ilk üçe girersen adın kürsüde yazar.
 - Hoca oyunu kapatınca bütün kayıtlar hemen silinir. Kapatmazsa oyun bittikten en geç 1 saat sonra, yarım kalan oyunda en geç oyun açıldıktan 4 saat sonra silinir.
 - Bu kayıtlar haftalık puanını, sıralamanı, ödüllerini ya da alışkanlık analizini değiştirmez.
 - Kayıtlar bu süre boyunca İrlanda'daki sunucularda (Supabase) durur.

@@ -1,5 +1,7 @@
+import 'package:e_medrese/core/core.dart';
 import 'package:e_medrese/core/theme/app_theme.dart';
 import 'package:e_medrese/domain/entities/live_game.dart';
+import 'package:e_medrese/presentation/features/live/live_controller.dart';
 import 'package:e_medrese/presentation/features/live/live_sky.dart';
 import 'package:e_medrese/presentation/widgets/confirm_dialog.dart';
 import 'package:e_medrese/presentation/widgets/kandil.dart';
@@ -16,28 +18,6 @@ class LiveLobby extends ConsumerWidget {
 
   /// Görünüm.
   final LiveView view;
-
-  Future<void> _kick(
-    BuildContext context,
-    WidgetRef ref,
-    LivePlayer player,
-  ) async {
-    if (!await confirm(
-      context,
-      title: 'Oyundan çıkar',
-      message: '${player.name} bu oyuna yeniden giremez.',
-      action: 'Çıkar',
-    )) {
-      return;
-    }
-    if (!context.mounted) return;
-    await liveAct(
-      context,
-      ref,
-      gameId,
-      (g) => g.act((r) => r.kick(gameId, player.id)),
-    );
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -87,7 +67,9 @@ class LiveLobby extends ConsumerWidget {
                 _Guest(
                   key: ValueKey(p.id),
                   name: p.name,
-                  onKick: p.id == view.me ? null : () => _kick(context, ref, p),
+                  kick: p.id == view.me
+                      ? null
+                      : KickButton(gameId: gameId, player: p),
                 )
             else
               for (final (i, name) in view.names.indexed)
@@ -100,10 +82,10 @@ class LiveLobby extends ConsumerWidget {
 }
 
 class _Guest extends StatelessWidget {
-  const _Guest({required this.name, this.onKick, super.key});
+  const _Guest({required this.name, this.kick, super.key});
 
   final String name;
-  final VoidCallback? onKick;
+  final Widget? kick;
 
   @override
   Widget build(BuildContext context) => Rise(
@@ -120,14 +102,43 @@ class _Guest extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
           ),
-          if (onKick != null)
-            IconButton(
-              tooltip: '$name: oyundan çıkar',
-              onPressed: onKick,
-              icon: const Icon(Icons.person_remove, size: 20),
-            ),
+          ?kick,
         ],
       ),
     ),
+  );
+}
+
+/// Hocanın bir oyuncuyu çıkarma düğmesi; önce onay ister.
+class KickButton extends ConsumerWidget {
+  /// Düğme.
+  const KickButton({required this.gameId, required this.player, super.key});
+
+  /// Oyun.
+  final String gameId;
+
+  /// Çıkarılacak oyuncu.
+  final LivePlayer player;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => IconButton(
+    tooltip: '${player.name}: oyundan çıkar',
+    icon: const Icon(Icons.person_remove, size: 20),
+    onPressed: () async {
+      // Onay beklerken adım değişip düğme kalkabilir; istek yine gitsin.
+      final game = ref.read(liveControllerProvider(gameId).notifier);
+      if (!await confirm(
+        context,
+        title: 'Oyundan çıkar',
+        message: '${player.name} bu oyuna yeniden giremez.',
+        action: 'Çıkar',
+      )) {
+        return;
+      }
+      final failure = await game.act((r) => r.kick(gameId, player.id));
+      if (failure != null && context.mounted) {
+        context.showMessage(failure.message);
+      }
+    },
   );
 }

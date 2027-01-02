@@ -22,6 +22,10 @@ myLiveGameProvider = FutureProvider.autoDispose(
   (ref) => ref.watch(liveRepositoryProvider).mine(),
 );
 
+/// Zayıf bağlantıda istek asılı kalmasın; oyun beklemez, yeniden denenir.
+/// Hepsi yinelenebilir; yinelenemeyen [LiveRepository.create] sınırsızdır.
+const _timeout = Duration(seconds: 4);
+
 /// Meydan'ın canlı oyunları. Kurallar sunucudadır; buradan yalnız istek gider.
 class LiveRepository {
   /// Supabase istemcisiyle oluşturur.
@@ -32,7 +36,9 @@ class LiveRepository {
   Future<Result<void, AppFailure>> _call(
     String fn, [
     Map<String, dynamic>? params,
-  ]) => guardSupabase(() => _client.rpc<void>(fn, params: params));
+  ]) => guardSupabase(
+    () => _client.rpc<void>(fn, params: params).timeout(_timeout),
+  );
 
   /// Oyun açar; kimliğini döner.
   Future<Result<String, AppFailure>> create({
@@ -56,7 +62,9 @@ class LiveRepository {
 
   /// Kodla girer; oyunun kimliğini döner.
   Future<Result<String, AppFailure>> join(String code) => guardSupabase(
-    () => _client.rpc<String>('join_live_game', params: {'code': code}),
+    () => _client
+        .rpc<String>('join_live_game', params: {'code': code})
+        .timeout(_timeout),
   );
 
   /// Açık oyunum, yoksa en son biten.
@@ -66,10 +74,9 @@ class LiveRepository {
   /// Oyunun benim görebildiğim hâli.
   Future<Result<LiveView, AppFailure>> view(String id) =>
       guardSupabase(() async {
-        final json = await _client.rpc<Map<String, dynamic>>(
-          'live_view',
-          params: {'g': id},
-        );
+        final json = await _client
+            .rpc<Map<String, dynamic>>('live_view', params: {'g': id})
+            .timeout(_timeout);
         return LiveView.fromJson(json);
       });
 

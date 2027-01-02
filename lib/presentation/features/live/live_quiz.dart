@@ -2,6 +2,7 @@ import 'package:e_medrese/core/theme/app_theme.dart';
 import 'package:e_medrese/domain/entities/live_game.dart';
 import 'package:e_medrese/presentation/features/games/game_frame.dart';
 import 'package:e_medrese/presentation/features/live/live_controller.dart';
+import 'package:e_medrese/presentation/features/live/live_lobby.dart';
 import 'package:e_medrese/presentation/features/live/live_sky.dart';
 import 'package:e_medrese/presentation/widgets/kandil.dart';
 import 'package:flutter/material.dart';
@@ -76,7 +77,10 @@ class LiveQuiz extends ConsumerWidget {
               if (!open && picked != null)
                 Semantics(
                   liveRegion: true,
-                  child: Text('Cevabın alındı', style: text.titleMedium),
+                  child: Text(
+                    view.myChoice == null ? 'Gönderiliyor…' : 'Cevabın alındı',
+                    style: text.titleMedium,
+                  ),
                 ),
               if (open) _Answer(view: view, picked: picked, right: right),
               if (!open && (view.my?.out ?? false))
@@ -109,7 +113,7 @@ class LiveQuiz extends ConsumerWidget {
               ],
               if (view.players.isNotEmpty) ...[
                 const SizedBox(height: 16),
-                LivePlayerList(view: view),
+                LivePlayerList(gameId: gameId, view: view),
               ],
             ],
           ),
@@ -285,7 +289,10 @@ class _Answer extends StatelessWidget {
 /// Hocanın gördüğü liste: kim cevapladı, doğru mu, kaç saniyede.
 class LivePlayerList extends StatelessWidget {
   /// Liste.
-  const LivePlayerList({required this.view, super.key});
+  const LivePlayerList({required this.gameId, required this.view, super.key});
+
+  /// Oyun.
+  final String gameId;
 
   /// Hocanın görünümü.
   final LiveView view;
@@ -352,6 +359,8 @@ class LivePlayerList extends StatelessWidget {
                   Text('${p.lights}'),
                 ] else
                   Text('${p.score}', style: text.titleSmall),
+                if (!done && p.id != view.me)
+                  KickButton(gameId: gameId, player: p),
               ],
             ),
           ),

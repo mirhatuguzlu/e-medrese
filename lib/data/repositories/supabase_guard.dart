@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:e_medrese/core/core.dart';
+import 'package:http/http.dart' show ClientException;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Supabase çağrısını çalıştırır; hataları Türkçe [AppFailure]'a çevirir.
@@ -80,6 +83,11 @@ Future<Result<T, AppFailure>> guardSupabase<T>(
       (_, 'not staff of this medrese') => const UnauthorizedFailure(),
       _ => UnexpectedFailure(e.message),
     });
+  } on TimeoutException {
+    return const Err(TimeoutFailure());
+  } on ClientException {
+    // Sunucuya hiç ulaşılamadı.
+    return const Err(ConnectionFailure());
   } on Exception catch (e, st) {
     return Err(ExceptionMapper.fromException(e, st));
   }

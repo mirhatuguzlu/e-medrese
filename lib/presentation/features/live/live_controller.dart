@@ -58,28 +58,35 @@ class LiveController extends AutoDisposeFamilyNotifier<LiveState, String> {
   late LiveRepository _repo;
   Timer? _poll;
   Timer? _next;
+  Timer? _reconnect;
+  StreamSubscription<void>? _events;
   Object? _step;
   bool _gone = false;
+
+  /// Canlı yayın koptu, yenisi henüz konuşmadı.
+  bool _deaf = false;
+
+  /// Saat farkı; en hızlı gelen yanıttan alınır.
+  Duration? _skew;
 
   @override
   LiveState build(String arg) {
     _repo = ref.watch(liveRepositoryProvider);
-    final events = _repo
-        .changes(arg)
-        .listen(
-          (_) => unawaited(refresh()),
-          // Canlı bağlantı düşerse aşağıdaki yenileme sürdürür.
-          onError: (_) {},
-        );
+    _listen();
     final lifecycle = AppLifecycleListener(
-      onResume: () => unawaited(refresh()),
+      onResume: () {
+        // Arkadayken telefonun saati değişmiş olabilir.
+        _skew = null;
+        unawaited(refresh());
+      },
     );
     _poll = Timer.periodic(_tick, (t) {
       if (t.tick % 5 == 0 || _busy) unawaited(refresh());
     });
     ref.onDispose(() {
       _gone = true;
-      unawaited(events.cancel());
+      unawaited(_events?.cancel());
+      _reconnect?.cancel();
       lifecycle.dispose();
       _poll?.cancel();
       _next?.cancel();
@@ -88,10 +95,27 @@ class LiveController extends AutoDisposeFamilyNotifier<LiveState, String> {
     return const LiveState();
   }
 
+  /// Kitaplık ilk okuma başarısızsa yayını kapatır; yeniden açılır.
+  void _listen() => _events = _repo
+      .changes(arg)
+      .listen(
+        (_) {
+          _deaf = false;
+          unawaited(refresh());
+        },
+        onError: (_) {},
+        onDone: () {
+          if (_gone || state.closed) return;
+          _deaf = true;
+          _reconnect = Timer(_tick, _listen);
+        },
+      );
+
   /// Kopukken ve yöneten hoca cevapları izlerken sık yenilenir.
   bool get _busy {
     final v = state.view;
     return state.offline ||
+        _deaf ||
         v == null ||
         (v.isHost &&
             !v.plays &&
@@ -109,6 +133,7 @@ class LiveController extends AutoDisposeFamilyNotifier<LiveState, String> {
       case Err(error: NotFoundFailure()):
         _poll?.cancel();
         _next?.cancel();
+        _reconnect?.cancel();
         state = LiveState(view: state.view, closed: true);
       case Err():
         state = LiveState(
@@ -124,12 +149,16 @@ class LiveController extends AutoDisposeFamilyNotifier<LiveState, String> {
     final old = state.view;
     // Geç dönen eski yanıt yenisini ezmesin.
     if (old != null && v.now.isBefore(old.now)) return;
+    // Yavaş yanıt sunucu saatini geri gösterir, sayaç olduğundan uzun kalırdı.
+    final skew = v.now.difference(ref.read(liveClockProvider)());
+    final best = _skew;
+    _skew = best == null || skew > best ? skew : best;
     final step = (v.round, v.phase, v.speaker, v.endsAt);
     final sent = v.myChoice != null || (old != null && step != _step);
     state = LiveState(
       view: v,
       sending: sent ? null : state.sending,
-      skew: v.now.difference(ref.read(liveClockProvider)()),
+      skew: _skew!,
     );
     if (step == _step) return;
     _step = step;

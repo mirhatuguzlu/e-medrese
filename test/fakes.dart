@@ -1530,7 +1530,7 @@ class FakeLiveRepository implements LiveRepository {
   int consent = 0;
   int views = 0;
   final calls = <String>[];
-  final events = StreamController<void>.broadcast();
+  StreamController<void> events = StreamController<void>.broadcast();
 
   /// Son kurulan oyunun içeriği.
   List<Map<String, dynamic>> content = const [];

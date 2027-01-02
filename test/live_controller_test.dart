@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:e_medrese/core/core.dart';
 import 'package:e_medrese/data/repositories/live_repository.dart';
 import 'package:e_medrese/domain/entities/live_game.dart';
@@ -143,6 +145,44 @@ void main() {
     expect(advances(), hasLength(1));
     await pass(tester, 2100);
     expect(advances(), hasLength(2));
+    container.dispose();
+  });
+
+  testWidgets('yavaş gelen yanıt sayacı uzatmaz', (tester) async {
+    repo = FakeLiveRepository(liveView(LiveKind.yarisma, LivePhase.question));
+    await open(tester);
+    await pass(tester, 5000);
+    // Sunucu 2. saniyede hazırladı, telefona 5. saniyede ulaştı.
+    repo
+      ..current = liveView(LiveKind.yarisma, LivePhase.question, {
+        'now': '2027-01-02T10:00:02Z',
+      })
+      ..events.add(null);
+    await tester.pump();
+    await tester.pump();
+    expect(state().view!.now.second, 2);
+    expect(state().remaining(phone), const Duration(seconds: 5));
+    container.dispose();
+  });
+
+  testWidgets('canlı yayın kapanırsa yeniden bağlanır, arada sık yenilenir', (
+    tester,
+  ) async {
+    repo = FakeLiveRepository(liveView(LiveKind.yarisma, LivePhase.lobby));
+    await open(tester);
+    final old = repo.events;
+    repo.events = StreamController<void>.broadcast();
+    unawaited(old.close());
+    await pass(tester, 2100);
+    expect(repo.events.hasListener, isTrue);
+    expect(repo.views, 2);
+    await pass(tester, 2000);
+    expect(repo.views, 3, reason: 'yayın konuşana kadar 2 saniyede bir');
+    repo.events.add(null);
+    await tester.pump();
+    final before = repo.views;
+    await pass(tester, 3000);
+    expect(repo.views, before);
     container.dispose();
   });
 

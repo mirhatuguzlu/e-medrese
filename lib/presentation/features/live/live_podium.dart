@@ -58,7 +58,7 @@ class LivePodium extends ConsumerWidget {
         ],
         if (view.players.isNotEmpty) ...[
           const SizedBox(height: 24),
-          LivePlayerList(view: view),
+          LivePlayerList(gameId: gameId, view: view),
         ],
       ],
     );

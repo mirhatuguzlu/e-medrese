@@ -223,6 +223,7 @@ select close_live_game(pg_temp.g());
 -- Oynayan hoca casusu göremez -----------------------------------------------------------
 select pg_temp.open(true, 4, 1);
 select ok(not (pg_temp.view_as(pg_temp.uid(1)) ?| array['spy_name', 'votes']), 'oynayan hoca casusu görmez');
+select is((select count(*)::int from jsonb_array_elements(pg_temp.view_as(pg_temp.uid(1)) -> 'players') p where (select array_agg(k order by k) from jsonb_object_keys(p) k) = array['id', 'name']), 5, 'hoca çıkarabilmek için yalnız adları görür');
 select pg_temp.until('result');
 select ok(pg_temp.view_as(pg_temp.uid(1)) ? 'spy_name', 'sonuçta görür');
 select ok(not (pg_temp.view_as(pg_temp.uid(1)) ? 'votes'), 'oynayan hoca oyları görmez');

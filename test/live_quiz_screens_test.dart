@@ -177,13 +177,26 @@ void main() {
     await tester.tap(find.text('110'), warnIfMissed: false);
     await tester.pump();
     expect(repo.calls, ['answer 1 114']);
-    expect(find.text('Cevabın alındı'), findsOneWidget);
+    expect(find.text('Gönderiliyor…'), findsOneWidget);
+    expect(find.text('Cevabın alındı'), findsNothing);
     expect(
       tester
           .widgetList<ChoiceTile>(find.byType(ChoiceTile))
           .map((c) => c.onTap),
       everyElement(isNull),
     );
+    await shut(tester);
+  });
+
+  testWidgets('sunucuya ulaşan cevap "alındı" olur', (tester) async {
+    await pump(
+      tester,
+      liveView(LiveKind.yarisma, LivePhase.question, {
+        ..._quiz,
+        'my_choice': '114',
+      }),
+    );
+    expect(find.text('Cevabın alındı'), findsOneWidget);
     await shut(tester);
   });
 
@@ -278,6 +291,10 @@ void main() {
         'players': players,
       }),
     );
+    await tapAndWait(tester, find.byTooltip('Ayşe: oyundan çıkar'));
+    await tapAndWait(tester, find.text('Çıkar'));
+    expect(repo.calls, ['kick p2']);
+    repo.calls.clear();
     await tapAndWait(tester, find.text('Beklet'));
     await tapAndWait(tester, find.text('Devam'));
     expect(repo.calls, ['hold', 'advance 1 reveal 0']);

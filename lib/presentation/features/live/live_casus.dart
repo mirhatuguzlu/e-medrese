@@ -4,6 +4,7 @@ import 'package:e_medrese/core/theme/app_theme.dart';
 import 'package:e_medrese/domain/entities/live_game.dart';
 import 'package:e_medrese/presentation/features/games/game_frame.dart';
 import 'package:e_medrese/presentation/features/live/live_controller.dart';
+import 'package:e_medrese/presentation/features/live/live_lobby.dart';
 import 'package:e_medrese/presentation/features/live/live_sky.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -72,6 +73,24 @@ class LiveCasus extends ConsumerWidget {
                       child: Text('${v.voter}: ${v.target}'),
                     ),
                 ],
+              ],
+              if (view.players.isNotEmpty) ...[
+                const SizedBox(height: 20),
+                Text('Oyuncular', style: text.titleMedium),
+                for (final p in view.players)
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          p.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      if (p.id != view.me)
+                        KickButton(gameId: gameId, player: p),
+                    ],
+                  ),
               ],
             ],
           ),
@@ -163,7 +182,10 @@ class LiveCasus extends ConsumerWidget {
         if (picked != null)
           Semantics(
             liveRegion: true,
-            child: Text('Oyun alındı', style: text.titleMedium),
+            child: Text(
+              view.myChoice == null ? 'Gönderiliyor…' : 'Oyun alındı',
+              style: text.titleMedium,
+            ),
           ),
       ],
       LivePhase.guess when view.iAmSpy => [

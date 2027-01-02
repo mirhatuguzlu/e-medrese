@@ -55,7 +55,13 @@ declare
 begin
   select * into x from public.live_games where id = g;
   if x.phase = 'reveal' then
-    perform public.live_quiz_begin(g);
+    -- Kazananı belirleyen sorunun da açıklaması gösterildi; şimdi biter.
+    if x.kind = 'son_kandil' and (
+      select count(*) from public.live_active(g) where out_round is null) <= 1 then
+      perform public.live_enter(g, 'podium', null);
+    else
+      perform public.live_quiz_begin(g);
+    end if;
     return;
   end if;
 
@@ -73,10 +79,6 @@ begin
       and not exists (
         select 1 from public.live_answers a
         where a.game_id = g and a.n = x.round and a.user_id = p.user_id and a.correct);
-    if (select count(*) from public.live_active(g) where out_round is null) <= 1 then
-      perform public.live_enter(g, 'podium', null);
-      return;
-    end if;
     -- Önceden elenenlerin doğruları kalanlara destek olur.
     update public.live_games set support = support + (
       select count(*) from public.live_active(g) p
@@ -90,10 +92,6 @@ begin
       if found then
         update public.live_rounds set outcome = 'destek' where game_id = g and n = x.round;
       end if;
-    end if;
-    if x.round >= x.rounds then
-      perform public.live_enter(g, 'podium', null);
-      return;
     end if;
   end if;
   perform public.live_enter(g, 'reveal', 8);
